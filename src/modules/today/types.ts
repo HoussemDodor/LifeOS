@@ -4,7 +4,7 @@ export interface AgendaEvent {
   start: string; // ISO
   end: string; // ISO
   location?: string;
-  /** Emails the morning routine linked to this meeting. */
+  /** Emails the brief routine linked to this meeting. */
   relatedEmailIds?: string[];
 }
 
@@ -20,9 +20,14 @@ export interface BriefEmail {
 export interface Briefing {
   date: string; // YYYY-MM-DD
   generatedAt: string; // ISO
-  /** A few sentences in plain English, written by the morning routine. */
+  /** "Left for today": a few sentences in plain English, written by the 16:30 routine. */
   prose: string;
+  /** "Tomorrow": what's on the next day. Missing on briefs from before 2026-11-29. */
+  tomorrowProse?: string;
+  /** All of the brief's own day (the ribbon draws the whole day). */
   events: AgendaEvent[];
+  /** The next day's events. */
+  tomorrowEvents?: AgendaEvent[];
   emails: BriefEmail[];
   /** Newsletters/notifications counted but not turned into tasks. */
   skippedCount: number;

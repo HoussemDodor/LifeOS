@@ -42,7 +42,7 @@ Bigger features: propose a short plan first, build in small deployable steps.
 | `src/lib/notion.ts`, `src/modules/today/data.ts` | Reads briefing + tasks from Notion |
 | `src/lib/supabase.ts` | Server-only Supabase client (secret key) |
 | `supabase/migrations/` | Database schema history |
-| `routines/morning-brief.md` | Instructions for the 07:00 cloud routine |
+| `routines/morning-brief.md` | Instructions for the 16:30 cloud brief routine |
 | `docs/REQUIREMENTS.md` | Requirements checklist: the definition of done |
 | `docs/research.md`, `docs/decisions.md` | Original research and interview decisions |
 
@@ -79,8 +79,8 @@ Bigger features: propose a short plan first, build in small deployable steps.
 - **Vercel** project `lifeos` (team `houssems-projects-50aed272`). Use
   `npx vercel@65.15.0` (older CLIs misreport status). In the PowerShell
   terminal panel call `npx.cmd` (script execution is blocked).
-- **Morning routine**: cloud routine `trig_01W2fjukTdrkesjs2kb1pFKM`
-  (claude.ai/code/routines), fires 05:00 + 06:00 UTC, acts only at 07:00
+- **Brief routine** (16:30): cloud routine `trig_01W2fjukTdrkesjs2kb1pFKM`
+  (claude.ai/code/routines), fires 14:30 + 15:30 UTC, acts only at 16:30
   Amsterdam. To change its behaviour, edit `routines/morning-brief.md` and push.
 
 ## Secrets and settings

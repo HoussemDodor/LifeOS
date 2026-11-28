@@ -30,8 +30,8 @@ Last updated: 2026-11-28
 | I1 | Summarise my Outlook email (last 24h, Inbox, newsletters skipped) | ✅ routine live |
 | I2 | Link emails to agenda items | ✅ routine live |
 | I3 | Add action items to my Notion **Tasks** database (MyLife OS), automatically, without duplicates | ✅ routine live |
-| I4 | Runs every morning at **07:00** Amsterdam time so my to-do list is current | ✅ routine scheduled |
-| I5 | Show the briefing, agenda and open tasks on the dashboard | 🟡 live and Notion connected; confirm after the first 07:00 brief |
+| I4 | Runs every day at **16:30** Amsterdam time (moved from 07:00 on 2026-11-28): what's left for today + what's on tomorrow | ✅ routine rescheduled; first 16:30 brief on 29 Nov |
+| I5 | Show the briefing, agenda and open tasks on the dashboard | 🟡 live and Notion connected; confirm after the first 16:30 brief |
 | I6 | *(suggested)* Tick off a Notion task from the dashboard | 🟡 live (checkbox + undo on Today); confirm one tick on the live site |
 
 ## 3. Finance
@@ -103,12 +103,12 @@ change my positions and which trades or ETFs to consider.
 
 **Integration** *(suggested)*:
 
-- The 07:00 briefing names today's session ("Push day: chest, shoulders,
+- The 16:30 briefing names today's session (if still to come) and tomorrow's ("Push day: chest, shoulders,
   triceps") and warns if a meeting overlaps my usual gym time.
 - The Today screen shows the session on the day ribbon.
 - With Hevy connected: did I train yesterday as planned, weekly adherence (5/5),
   streak, and progressive-overload hints (last time's top set for the main lifts).
-- A missed session shows up in the next morning's brief, but never as a Notion task.
+- A missed session shows up in the next day's brief, but never as a Notion task.
 - *(Optional)* Add the sessions to my Outlook calendar as recurring blocks.
   This needs my go-ahead and a usual training time.
 

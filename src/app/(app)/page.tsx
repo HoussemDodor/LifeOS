@@ -20,13 +20,17 @@ function greeting(now: Date) {
 
 export default async function TodayPage() {
   const now = new Date();
-  const [{ briefing, tasks, netWorth, isSample }, habitsData] = await Promise.all([
+  const [{ briefing, fromYesterday, tasks, netWorth, isSample }, habitsData] = await Promise.all([
     getTodayData(now),
     // Habits are a side panel: if the database is unreachable, Today still loads.
     getHabits(now).catch((err) => (console.error(err), null)),
   ]);
   const actionEmails = briefing?.emails.filter((e) => e.needsAction) ?? [];
-  const events = briefing?.events ?? [];
+  // Before 16:30 the brief on screen is yesterday's, so today's events are its "tomorrow" list.
+  const events = (fromYesterday ? briefing?.tomorrowEvents : briefing?.events) ?? [];
+  const tomorrowEvents = (!fromYesterday && briefing?.tomorrowEvents) || [];
+  const todayProse = fromYesterday ? briefing?.tomorrowProse : briefing?.prose;
+  const tomorrowProse = fromYesterday ? undefined : briefing?.tomorrowProse;
   const workout = workoutOn(now);
   const clashes = clashesWith(workout, events, localHours);
 
@@ -60,12 +64,18 @@ export default async function TodayPage() {
       <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
         <section aria-labelledby="brief">
           <h2 id="brief" className="text-sm text-muted">
-            Morning brief
-            {briefing && <span className="text-faint"> · written {time(briefing.generatedAt)}</span>}
+            {tomorrowProse ? "Left for today" : "Brief"}
+            {briefing && (
+              <span className="text-faint">
+                {" "}
+                · written {fromYesterday ? "yesterday " : ""}
+                {time(briefing.generatedAt)}
+              </span>
+            )}
           </h2>
           {briefing ? (
             <>
-              <p className="mt-4 max-w-[62ch] font-serif text-[1.35rem] leading-[1.6] text-text/95">{briefing.prose}</p>
+              <p className="mt-4 max-w-[62ch] font-serif text-[1.35rem] leading-[1.6] text-text/95">{todayProse}</p>
 
               {actionEmails.length > 0 && (
                 <ul className="mt-8 divide-y divide-line border-y border-line">
@@ -82,14 +92,36 @@ export default async function TodayPage() {
                   ))}
                 </ul>
               )}
-              {briefing.skippedCount > 0 && (
+              {briefing.skippedCount > 0 && !fromYesterday && (
                 <p className="mt-3 text-sm text-faint">
                   {briefing.skippedCount} newsletters and notifications skipped.
                 </p>
               )}
+
+              {tomorrowProse && (
+                <section aria-labelledby="tomorrow" className="mt-12">
+                  <h3 id="tomorrow" className="text-sm text-muted">Tomorrow</h3>
+                  <p className="mt-4 max-w-[62ch] font-serif text-[1.2rem] leading-[1.6] text-text/90">{tomorrowProse}</p>
+                  {tomorrowEvents.length > 0 && (
+                    <ul className="mt-6 divide-y divide-line border-y border-line">
+                      {tomorrowEvents.map((e) => (
+                        <li key={e.id} className="flex items-baseline gap-4 py-2.5">
+                          <span className="w-24 shrink-0 tabular-nums text-sm text-muted">
+                            {time(e.start)}–{time(e.end)}
+                          </span>
+                          <span className="min-w-0 text-[15px]">
+                            {e.title}
+                            {e.location && <span className="text-faint"> · {e.location}</span>}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )}
             </>
           ) : (
-            <p className="mt-4 text-muted">Today’s brief arrives at 07:00.</p>
+            <p className="mt-4 text-muted">Your brief arrives at 16:30: what’s left for today and what’s on tomorrow.</p>
           )}
         </section>
 

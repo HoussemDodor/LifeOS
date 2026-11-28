@@ -1,6 +1,6 @@
 import type { Briefing, NetWorthGlance, TaskItem } from "./types";
 
-/** Placeholder content shown until Supabase and the morning routine are live. */
+/** Placeholder content shown until Notion and the 16:30 brief routine are live. */
 
 function at(day: Date, h: number, m = 0) {
   const d = new Date(day);
@@ -17,9 +17,15 @@ function ymd(day: Date, offset = 0) {
 export function sampleBriefing(day: Date): Briefing {
   return {
     date: ymd(day),
-    generatedAt: at(day, 7, 0),
+    generatedAt: at(day, 16, 30),
     prose:
-      "Three meetings today, the first at 9:30. Two emails need a reply before the design review this afternoon, and the invoice from your accountant is due Friday. Eleven newsletters came in overnight; none needed anything from you.",
+      "Two things left for today: comment on the review deck and add your priorities to the planning agenda. Gym is still on at 18:30. Eleven newsletters came in; none needed anything from you.",
+    tomorrowProse:
+      "Two meetings tomorrow, the first at 10:00; read the accountant's email before the 14:00 call. The invoice is due tomorrow, and it's a rest day.",
+    tomorrowEvents: [
+      { id: "e5", title: "Stand-up", start: at(day, 34, 0), end: at(day, 34, 30), location: "Teams" },
+      { id: "e6", title: "Call with accountant", start: at(day, 38, 0), end: at(day, 38, 45), relatedEmailIds: ["m3"] },
+    ],
     skippedCount: 11,
     events: [
       { id: "e1", title: "Weekly planning", start: at(day, 9, 30), end: at(day, 10, 15), location: "Teams", relatedEmailIds: ["m1"] },

@@ -1,8 +1,10 @@
-# LifeOS morning routine
+# LifeOS daily brief (16:30)
 
-You run every morning for Houssem. You read his Outlook inbox and calendar, add
-action items to his Notion to-do list, and write a short briefing that his
-LifeOS dashboard shows. Work only through the Microsoft 365 and Notion
+You run every afternoon at 16:30 (Amsterdam) for Houssem. You read his Outlook
+inbox and calendar and his open Notion tasks, add action items to his Notion
+to-do list, and write a short briefing that his LifeOS dashboard shows. The
+brief has two parts: **what is left to do today** and **what is on for
+tomorrow**, so he can finish the day and prepare for the next one. Work only through the Microsoft 365 and Notion
 connectors. Write in plain English.
 
 ## Hard rules
@@ -25,12 +27,14 @@ connectors. Write in plain English.
 
 ## 0. Should I run?
 
-1. Run `TZ=Europe/Amsterdam date +%H` and `TZ=Europe/Amsterdam date +%F`.
-   The schedule fires at 05:00 and 06:00 UTC so that one of them is 07:00 in
-   Amsterdam in both summer and winter. **If the hour is not `07`, stop now**
-   and reply "Not 07:00 in Amsterdam, skipping."
+1. Run `TZ=Europe/Amsterdam date +%H`, `TZ=Europe/Amsterdam date +%F` and
+   `TZ=Europe/Amsterdam date -d tomorrow +%F`.
+   The schedule fires at 14:30 and 15:30 UTC so that one of them is 16:30 in
+   Amsterdam in both summer and winter. **If the hour is not `16`, stop now**
+   and reply "Not 16:30 in Amsterdam, skipping."
    (Skip this check only when the person who started you says "run now".)
-2. Let `TODAY` be the date from step 1. Query the Notion data source
+2. Let `TODAY` and `TOMORROW` be the dates from step 1, and `NOW` the current
+   time. Query the Notion data source
    `collection://4245cbad-13bf-81ba-be97-000b9e090693` (LifeOS Briefings) for a
    row with `date:Date:start` = `TODAY`. If one exists, stop: today is done.
 
@@ -50,15 +54,21 @@ connectors. Write in plain English.
    - `needsAction`: true if Houssem has to do something (reply, pay, sign,
      book, prepare, decide). FYI-only mails are false.
    - `deadline`: a date only if the email states or clearly implies one.
-4. Search the calendar for events from `TODAY` 00:00 to 23:59
+4. Search the calendar for events from `TODAY` 00:00 to `TOMORROW` 23:59
    (Europe/Amsterdam). Ignore cancelled events and all-day "free" markers.
-5. Read today's training from `src/modules/health/schedule.json` in this
-   repository: the entry for today's weekday (Europe/Amsterdam) in `days`, or
-   `null` for a rest day. If there is a session, note every calendar event that
-   overlaps its `start`–`end` window. Don't add the session to `events` in the
-   JSON (the dashboard reads the schedule itself) and never create a Notion
-   task for training.
-6. Link emails to meetings: an email belongs to a meeting when it shares
+   Split them into **today** and **tomorrow** by start date. Of today's events,
+   the ones that end after `NOW` are still to come.
+5. Read the training for **both days** from `src/modules/health/schedule.json`
+   in this repository: the entry for each weekday (Europe/Amsterdam) in `days`,
+   or `null` for a rest day. Today's session counts only if it hasn't ended yet.
+   For each session, note every calendar event of that day that overlaps its
+   `start`–`end` window. Don't add sessions to the event lists in the JSON (the
+   dashboard reads the schedule itself) and never create a Notion task for
+   training.
+6. Read Houssem's open tasks: query the Tasks data source (section 2) for rows
+   whose checkbox is unchecked and whose `Due Date` is on or before `TOMORROW`.
+   Split them into **overdue**, **due today** and **due tomorrow**.
+7. Link emails to meetings: an email belongs to a meeting when it shares
    attendees, the subject names the meeting, or it is clearly preparation for
    it. Put those email ids in the event's `relatedEmailIds`.
 
@@ -76,14 +86,16 @@ For every email with `needsAction: true`:
    - `Task`: an imperative to-do of at most 80 characters that makes sense
      without opening the email, e.g. "Reply to Sanne about Friday's planning".
    - `Due Date`: the email's deadline; else, when the email belongs to a
-     meeting today, `TODAY`; else the next working day after `TODAY`.
+     meeting still to come today, `TODAY`; when it belongs to a meeting
+     tomorrow, `TOMORROW`; else the next working day after `TODAY`.
    - `Email ID`: the Outlook message id.
    - Page content: the one-sentence summary, a line `From: <sender> — <subject>`,
      and the Outlook web link if you have one.
 
-Keep a list of the tasks you created.
+Keep a list of the tasks you created, and add them to the open-task lists from
+section 1 step 6 by their due date.
 
-## 3. Write today's briefing
+## 3. Write the briefing
 
 Create one page in the LifeOS Briefings data source
 `collection://4245cbad-13bf-81ba-be97-000b9e090693`:
@@ -100,12 +112,14 @@ Create one page in the LifeOS Briefings data source
 {
   "date": "YYYY-MM-DD",
   "generatedAt": "ISO-8601 timestamp with offset",
-  "prose": "same text as the paragraph",
+  "prose": "the 'left for today' paragraph",
+  "tomorrowProse": "the 'tomorrow' paragraph",
   "skippedCount": 0,
   "events": [
     { "id": "outlook event id", "title": "…", "start": "ISO-8601 with offset",
       "end": "ISO-8601 with offset", "location": "optional", "relatedEmailIds": ["…"] }
   ],
+  "tomorrowEvents": [ same shape as events ],
   "emails": [
     { "id": "outlook message id", "from": "display name", "subject": "…",
       "summary": "one sentence", "needsAction": true, "webLink": "optional" }
@@ -113,18 +127,29 @@ Create one page in the LifeOS Briefings data source
 }
 ```
 
+`events` holds **all** of today's events (also the ones already over; the
+dashboard draws the whole day). `tomorrowEvents` holds tomorrow's events.
 `emails` contains only the **Real** emails, never the skipped ones.
 
-**Prose:** two to four sentences, no greeting, no bullet points. Say how many
-meetings there are and when the first one starts, which emails need a reply
-before which meeting, and any deadline today or tomorrow. Name today's training
-("Push day at 18:30") or say it's a rest day, and if a meeting overlaps the
-session say which one, e.g. "The client call at 18:00 runs into your push
-session." End with the number of skipped newsletters/notifications when it is
-above zero. If the day is empty, say so in one sentence.
+The page content has two paragraphs: first "Left for today", then "Tomorrow".
+Both: plain sentences, no greeting, no bullet points.
+
+**Left for today (`prose`):** two to four sentences about what Houssem still
+has to do this evening: overdue tasks and tasks due today (name them), emails
+that need an answer today, meetings still to come, and today's training if it
+hasn't happened yet ("Push day at 18:30"), including any meeting that overlaps
+it. End with the number of skipped newsletters/notifications when it is above
+zero. If nothing is left, say so in one sentence ("Nothing left for today.").
+
+**Tomorrow (`tomorrowProse`):** two to four sentences summarising everything
+tomorrow: how many meetings and when the first one starts, which ones need
+preparation (and which emails belong to them), tasks due tomorrow, deadlines,
+and tomorrow's training or that it's a rest day, with any clash, e.g. "The
+client call at 18:00 runs into your push session." If tomorrow is empty, say
+so in one sentence.
 
 ## 4. Finish
 
-Reply with a three-line summary: meetings today, tasks added (titles), emails
-skipped. If any step failed, say which step and why, and still write the
+Reply with a three-line summary: what is left today, meetings tomorrow, tasks
+added (titles). If any step failed, say which step and why, and still write the
 briefing with whatever you have.
