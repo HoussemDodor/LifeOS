@@ -108,7 +108,8 @@ change my positions and which trades or ETFs to consider.
 - The Today screen shows the session on the day ribbon.
 - With Hevy connected: did I train yesterday as planned, weekly adherence (5/5),
   streak, and progressive-overload hints (last time's top set for the main lifts).
-- A missed session shows up in the next day's brief, but never as a Notion task.
+- The 16:30 brief adds tomorrow's session to Notion as a task ("Train leg day (11:00)"); a skipped one stays open as overdue. ✅ (2026-11-28)
+- The 16:30 brief also adds "Prepare for …" tasks for meetings that need preparation. ✅ (2026-11-28)
 - *(Optional)* Add the sessions to my Outlook calendar as recurring blocks.
   This needs my go-ahead and a usual training time.
 

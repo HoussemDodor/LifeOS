@@ -1,5 +1,5 @@
 {
-  "$comment": "Houssem's training week. Read by the app (Today + Health screens) and by the 07:00 morning routine. Times are Europe/Amsterdam. null = rest day.",
+  "$comment": "Houssem's training week. Read by the app (Today + Health screens) and by the 16:30 brief routine, which also adds tomorrow's session to Notion as a task. Times are Europe/Amsterdam. null = rest day.",
   "timezone": "Europe/Amsterdam",
   "days": {
     "monday": null,

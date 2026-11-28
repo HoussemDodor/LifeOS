@@ -63,8 +63,8 @@ connectors. Write in plain English.
    or `null` for a rest day. Today's session counts only if it hasn't ended yet.
    For each session, note every calendar event of that day that overlaps its
    `start`–`end` window. Don't add sessions to the event lists in the JSON (the
-   dashboard reads the schedule itself) and never create a Notion task for
-   training.
+   dashboard reads the schedule itself). Tomorrow's session becomes a task in
+   section 2C.
 6. Read Houssem's open tasks: query the Tasks data source (section 2) for rows
    whose checkbox is unchecked and whose `Due Date` is on or before `TOMORROW`.
    Split them into **overdue**, **due today** and **due tomorrow**.
@@ -77,6 +77,12 @@ connectors. Write in plain English.
 Tasks database: data source `collection://1d85cbad-13bf-801d-a422-000b4a8d0294`.
 Its properties: `Task` (title), `Due Date` (date), `Email ID` (text),
 `Project` (relation, leave empty) and an unnamed checkbox (done, leave unchecked).
+
+Tasks come from three places: emails (A), meetings that need preparation (B)
+and tomorrow's training (C). Never tick off, change or delete existing tasks,
+also not old training tasks that were never ticked off: Houssem handles those.
+
+### A. Emails
 
 For every email with `needsAction: true`:
 
@@ -92,8 +98,42 @@ For every email with `needsAction: true`:
    - Page content: the one-sentence summary, a line `From: <sender> — <subject>`,
      and the Outlook web link if you have one.
 
-Keep a list of the tasks you created, and add them to the open-task lists from
-section 1 step 6 by their due date.
+### B. Meetings that need preparation
+
+For each meeting still to come today and each meeting tomorrow, decide whether
+Houssem has to **prepare** something: a linked email asks for input, there is
+an agenda or document to read or fill in, he presents, or the invite says to
+bring or send something. Routine meetings (stand-ups, lunches, 1:1s with
+nothing asked) get no task. Don't make a prep task when an email task from A
+already covers the same thing.
+
+1. Query the data source for a row whose `Task` starts with `Prepare` and
+   whose `Due Date` equals the meeting's date, and that is about the same
+   meeting. If one exists, don't create another.
+2. Otherwise create one page:
+   - `Task`: "Prepare for <meeting>: <what>" in at most 80 characters, e.g.
+     "Prepare for design review: comment on slides 4–7".
+   - `Due Date`: the meeting's date.
+   - `Email ID`: leave empty.
+   - Page content: the meeting title, its time, and why it needs preparation.
+
+### C. Tomorrow's training
+
+If tomorrow has a session in `schedule.json` (no task on a rest day):
+
+1. Query the data source for a row with `Due Date` = `TOMORROW` whose `Task`
+   starts with `Train`. If one exists, don't create another.
+2. Otherwise create one page:
+   - `Task`: `Train <session> day (<start>)` with the session in lower case,
+     e.g. "Train push day (18:30)", "Train upper body day (11:00)". For the
+     session `Legs` write "leg": "Train leg day (11:00)".
+   - `Due Date`: `TOMORROW`.
+   - `Email ID`: leave empty.
+   - Page content: the focus line from `schedule.json`, e.g. "Quads,
+     hamstrings, glutes, calves", and the `start`–`end` time.
+
+Keep a list of the tasks you created (A, B and C), and add them to the
+open-task lists from section 1 step 6 by their due date.
 
 ## 3. Write the briefing
 
@@ -151,5 +191,5 @@ so in one sentence.
 ## 4. Finish
 
 Reply with a three-line summary: what is left today, meetings tomorrow, tasks
-added (titles). If any step failed, say which step and why, and still write the
+added (titles, grouped as email / prep / training). If any step failed, say which step and why, and still write the
 briefing with whatever you have.
