@@ -29,7 +29,15 @@ export async function POST(req: NextRequest) {
     calories_kcal: healthNumber(body.calories, 1, 20_000),
   };
   if (values.steps === null && values.weight_kg === null && values.calories_kcal === null) {
-    return NextResponse.json({ ok: true, day, saved: null, note: "Nothing to save yet." });
+    // Echo what came in, so the Shortcut's result shows why (e.g. 0 steps just after midnight).
+    const raw = (v: unknown) => (v === undefined ? "missing" : typeof v === "string" || typeof v === "number" ? v : typeof v);
+    return NextResponse.json({
+      ok: true,
+      day,
+      saved: null,
+      note: "Nothing to save yet: no steps, weight or calories above 0 for this day.",
+      received: { steps: raw(body.steps), calories: raw(body.calories), weight: raw(body.weight) },
+    });
   }
   try {
     const saved = await saveHealthDay(day, values);

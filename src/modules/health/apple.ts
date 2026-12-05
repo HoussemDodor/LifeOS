@@ -51,9 +51,17 @@ export function healthNumber(v: unknown, min: number, max: number, decimals = 0)
   let n: number;
   if (typeof v === "number") n = v;
   else if (typeof v === "string") {
-    const s = v.replace(/\s|kg|kcal/gi, "");
-    if (!s) return null;
-    n = Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s);
+    // Text like "7.432 stappen", "98,4 kg" or "2150": take the number, Dutch or English notation.
+    const m = v.replace(/\s/g, "").match(/-?\d[\d.,]*/);
+    if (!m) return null;
+    const t = m[0];
+    n = Number(
+      t.includes(",")
+        ? t.replace(/\./g, "").replace(",", ".") // 1.234,5 or 98,4
+        : /^-?\d{1,3}(\.\d{3})+$/.test(t)
+          ? t.replace(/\./g, "") // 7.432 = thousands
+          : t,
+    );
   } else return null;
   if (!Number.isFinite(n) || n <= 0) return null;
   const f = 10 ** decimals;
