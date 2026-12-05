@@ -26,7 +26,7 @@ Every screen uses the same bento card layout (`src/components/Card.tsx`). Status
 | **Finance → Coach** | Chat with the spending coach (read-only tools over your data, memory) |
 | **Finance → Portfolio** | 75/25 core/satellite split vs your rules, put in vs worth, fees, vs an all-world fund, per-holding core/satellite switch |
 | **Finance → Analyst** | Monthly portfolio review with web-sourced research, plus "Ask the analyst" chat |
-| **Health & training** | Fixed weekly gym schedule (`src/modules/health/schedule.json`); Hevy not connected yet |
+| **Health & training** | Weekly gym schedule (`src/modules/health/schedule.json`) with Hevy workouts on top: done/missed per day, sessions this week, weeks in a row on plan, recent workouts. Hevy syncs when Today or Health opens (at most every 5 min), on "Sync now" and through Hevy's webhook; a logged workout ticks that day's "Train …" task in Notion once |
 | **Habits** | Daily habits, last 7 days editable, streaks, 12-week history |
 
 The sidebar shows AI spend this month (every Claude call is logged in `ai_usage`) against `AI_SPEND_CAP_USD`.

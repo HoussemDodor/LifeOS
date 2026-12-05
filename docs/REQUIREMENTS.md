@@ -86,7 +86,7 @@ change my positions and which trades or ETFs to consider.
 | # | Requirement | Status |
 |---|---|---|
 | H1 | Fixed gym schedule built into my routines (below) | ✅ Today ribbon + clash warning, Health & training screen, morning brief (schedule in `src/modules/health/schedule.json`) |
-| H2 | Hevy workouts synced (Hevy API, needs Hevy Pro) | ⬜ asked for on 2026-12-05, not started: needs Houssem's Hevy API key (Hevy Pro) and his choices on what to show |
+| H2 | Hevy workouts synced (Hevy API, needs Hevy Pro) | 🟡 built 2026-12-05: sync to Supabase (on open, "Sync now", Hevy webhook), Health shows done/missed per day, sessions this week, weeks-on-plan streak, recent workouts; Today's Training tile shows "Done"; a logged workout ticks that day's Notion "Train …" task. Waiting on Houssem's API key + webhook setup |
 | H3 | Apple Health (sleep, steps) via Health Auto Export → LifeOS webhook | ⬜ |
 | H4 | Habit streaks | 🟡 live: Habits screen (tick last 7 days, current/best streak, 12-week history) + Today block, Supabase `habits`/`habit_checks`; confirm by adding your habits |
 
@@ -107,8 +107,8 @@ change my positions and which trades or ETFs to consider.
 - The 16:30 briefing names today's session (if still to come) and tomorrow's ("Push day: chest, shoulders,
   triceps") and warns if a meeting overlaps my usual gym time.
 - The Today screen shows the session on the day ribbon.
-- With Hevy connected: did I train yesterday as planned, weekly adherence (5/5),
-  streak, and progressive-overload hints (last time's top set for the main lifts).
+- With Hevy connected: did I train as planned, weekly adherence (5/5) and streak on the Health screen 🟡 (2026-12-05).
+  Progressive-overload hints were not chosen for now; the brief doesn't read Hevy yet.
 - The 16:30 brief adds tomorrow's session to Notion as a task ("Train leg day (11:00)"); a skipped one stays open as overdue. ✅ (2026-11-28)
 - The 16:30 brief also adds "Prepare for …" tasks for meetings that need preparation. ✅ (2026-11-28)
 - *(Optional)* Add the sessions to my Outlook calendar as recurring blocks.
