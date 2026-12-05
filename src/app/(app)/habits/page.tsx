@@ -1,3 +1,4 @@
+import { Card } from "@/components/Card";
 import { getHabits, HISTORY_DAYS } from "@/modules/habits/data";
 import { HabitsBoard } from "@/modules/habits/HabitsBoard";
 
@@ -20,7 +21,9 @@ export default async function HabitsPage() {
           Showing sample data. Connect Supabase to keep your own.
         </p>
       )}
-      <HabitsBoard habits={habits} today={today} historyDays={HISTORY_DAYS} />
+      <Card className="mt-8">
+        <HabitsBoard habits={habits} today={today} historyDays={HISTORY_DAYS} />
+      </Card>
     </>
   );
 }

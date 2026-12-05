@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Bento, Card, row } from "@/components/Card";
 import { hasDatabase } from "@/lib/supabase";
 import { CoachChat } from "@/modules/finance/CoachChat";
 import { getChatMessages, listChats } from "@/modules/finance/coach-chat";
@@ -30,7 +31,9 @@ export default async function CoachPage({ searchParams }: { searchParams: Promis
         </p>
       )}
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16">
+      <div className="mt-8">
+        <Bento phone={[["chat", "chat"], ["chats", "chats"]]} desktop={[row(["chat", 9], ["chats", 3])]}>
+        <Card area="chat">
         <CoachChat
           key={chatId ?? "new"}
           chatId={chatId}
@@ -43,24 +46,28 @@ export default async function CoachPage({ searchParams }: { searchParams: Promis
                 : null
           }
         />
+        </Card>
 
-        <aside aria-labelledby="chats" className="lg:border-l lg:border-line lg:pl-8">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 id="chats" className="text-sm text-muted">Chats</h2>
-            {chatId && ready && (
+        <Card
+          title="Chats"
+          area="chats"
+          meta={
+            chatId &&
+            ready && (
               <Link href="/finance/coach" className="rounded text-sm text-dawn underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-dawn">
                 New chat
               </Link>
-            )}
-          </div>
+            )
+          }
+        >
           {chats.length ? (
-            <ul className="mt-3 divide-y divide-line border-y border-line">
+            <ul className="mt-3 divide-y divide-line">
               {chats.map((c) => (
                 <li key={c.id}>
                   <Link
                     href={`/finance/coach?chat=${c.id}`}
                     aria-current={c.id === chatId ? "page" : undefined}
-                    className="-mx-2 block rounded-md px-2 py-2.5 hover:bg-surface focus-visible:outline-2 focus-visible:outline-dawn"
+                    className="-mx-2 block rounded-md px-2 py-2.5 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-dawn"
                   >
                     <span className={`line-clamp-2 text-[15px] ${c.id === chatId ? "text-dawn" : ""}`}>{c.title}</span>
                     <span className="text-xs text-faint">{day(c.updatedAt)}</span>
@@ -71,7 +78,8 @@ export default async function CoachPage({ searchParams }: { searchParams: Promis
           ) : (
             <p className="mt-3 text-sm text-faint">No chats yet.</p>
           )}
-        </aside>
+        </Card>
+        </Bento>
       </div>
     </>
   );

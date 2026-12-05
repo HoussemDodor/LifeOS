@@ -8,18 +8,17 @@ export function BankBalanceForm({ accounts, today }: { accounts: { id: string; n
   const [result, action, pending] = useActionState<BalanceResult | null, FormData>(setBankBalance, null);
   if (!accounts.length) return null;
   const field =
-    "w-full rounded-md border border-line bg-surface px-3 py-2 text-[15px] tabular-nums text-text placeholder:text-faint focus-visible:outline-2 focus-visible:outline-dawn";
+    "w-full rounded-md border border-line bg-ink/60 px-3 py-2 text-[15px] tabular-nums text-text placeholder:text-faint focus-visible:outline-2 focus-visible:outline-dawn";
 
   return (
-    <form action={action} className="mt-4 max-w-[62ch] rounded-md border border-line p-4">
-      <p className="text-[15px]">Add your ING balance</p>
-      <p className="mt-1 text-sm text-muted">
+    <form action={action} className="mt-3">
+      <p className="text-sm text-muted">
         Open the ING app and type the balance you see, with the date it’s for. LifeOS works out every other month from your
         transactions. Upload this month’s export too, so the days in between are known.
       </p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="mt-4 grid grid-cols-2 gap-3">
         {accounts.length > 1 ? (
-          <label className="block text-xs text-faint">
+          <label className="col-span-2 block text-xs text-faint">
             Account
             <select name="account" className={`${field} mt-1`}>
               {accounts.map((a) => (
@@ -30,9 +29,9 @@ export function BankBalanceForm({ accounts, today }: { accounts: { id: string; n
             </select>
           </label>
         ) : (
-          <div className="text-xs text-faint">
+          <div className="col-span-2 text-xs text-faint">
             Account
-            <p className="mt-1 truncate py-2 text-[15px] text-text">{accounts[0].name}</p>
+            <p className="mt-1 truncate text-[15px] text-text">{accounts[0].name}</p>
             <input type="hidden" name="account" value={accounts[0].id} />
           </div>
         )}

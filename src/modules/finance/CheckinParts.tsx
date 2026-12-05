@@ -9,7 +9,7 @@ const money = (n: number, digits = 0) =>
   new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
 
 const btn =
-  "rounded-md border border-line px-3 py-1.5 text-sm hover:bg-surface disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-dawn";
+  "rounded-md border border-line px-3 py-1.5 text-sm hover:bg-surface-2 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-dawn";
 
 export function RunCheckin({ month, disabled, label }: { month: string; disabled: boolean; label: string }) {
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export function TargetProposal({ id, amount, reasoning }: { id: string; amount: 
         <label htmlFor="target" className="text-sm text-muted">
           My target
         </label>
-        <span className="flex items-center rounded-md border border-line bg-surface px-2 focus-within:outline-2 focus-within:outline-dawn">
+        <span className="flex items-center rounded-md border border-line bg-ink/60 px-2 focus-within:outline-2 focus-within:outline-dawn">
           <span className="text-faint">€</span>
           <input
             id="target"

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
+import { Bento, Card, row, rows } from "@/components/Card";
 import { Markdown } from "@/components/Markdown";
 import { eur } from "@/lib/format";
 import { hasDatabase } from "@/lib/supabase";
@@ -42,6 +43,27 @@ export default async function AnalystPage({ searchParams }: { searchParams: Prom
   const proposal = plans.find((p) => p.status === "proposed");
   const active = plans.find((p) => p.status === "active");
   const ready = hasDatabase() && hasAnthropic();
+  const side = r ? ([(proposal || active) && "coreplan", "money", r.watch.length > 0 && "watch"].filter(Boolean) as string[]) : [];
+  const status = current?.status === "running" || current?.status === "failed" || (!current && !isSample && hasDatabase());
+  const phone = rows(
+    row(["run", 2]),
+    row([status && "status", 2]),
+    row([!!(r && f) && "head", 2]),
+    row([!!r && "brief", 2]),
+    ...side.map((x) => row([x, 2])),
+    row([!!(r && f) && "satellite", 2]),
+    row([!!r && "core", 2]),
+    row([history.length > 1 && "history", 2]),
+  );
+  const desktop = rows(
+    row(["run", 12]),
+    row([status && "status", 12]),
+    row([!!(r && f) && "head", 12]),
+    ...side.map((x) => row(["brief", 8], [x, 4])),
+    row([!!(r && f) && "satellite", 12]),
+    row([!!r && "core", 12]),
+    row([history.length > 1 && "history", 12]),
+  );
 
   return (
     <>
@@ -56,76 +78,90 @@ export default async function AnalystPage({ searchParams }: { searchParams: Prom
         </p>
       )}
 
-      <section aria-label="Run the analyst" className="mt-8">
-        <RunAnalysis
-          disabled={!ready || current?.status === "running"}
-          label={history.some((h) => h.status === "done") ? "Run the analysis again" : "Run the analysis"}
-        />
-      </section>
+      <div className="mt-8">
+        <Bento phone={phone} desktop={desktop}>
+          <Card area="run">
+            <RunAnalysis
+              disabled={!ready || current?.status === "running"}
+              label={history.some((h) => h.status === "done") ? "Run the analysis again" : "Run the analysis"}
+            />
+          </Card>
 
-      {current?.status === "running" && (
-        <section className="mt-12">
-          <WaitForReport text="The analyst is researching your holdings…" />
-        </section>
-      )}
-      {current?.status === "failed" && (
-        <p role="status" className="mt-12 text-loss">
-          The analysis didn’t finish: {current.error ?? "unknown error"}
-        </p>
-      )}
-
-      {r && f && (
-        <article aria-labelledby="headline" className="mt-12 border-t border-line pt-10">
-          <p className="text-sm text-muted">
-            {monthName(current!.month)}
-            {current!.finishedAt && <span className="text-faint"> · written {day(current!.finishedAt)}</span>}
-            {f.degiro_export_date && <span className="text-faint"> · DEGIRO data of {day(f.degiro_export_date)}</span>}
-          </p>
-          <h2 id="headline" className="mt-2 max-w-[30ch] text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-            {r.headline}
-          </h2>
-
-          <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
-            <Stat label="Worth" value={eur(f.totals.worth_eur)} />
-            {f.totals.gain_eur !== null && (
-              <Stat
-                label="Gain on what you put in"
-                value={`${signed(f.totals.gain_eur)} (${pct(f.totals.gain_pct ?? 0)})`}
-                tone={f.totals.gain_eur >= 0 ? "gain" : "loss"}
-              />
-            )}
-            <Stat label="Core / satellite" value={`${pct(f.split_pct.core)} / ${pct(f.split_pct.satellite)}`} />
-          </dl>
-          {r.failed.length > 0 && (
-            <p className="mt-3 text-sm text-dawn">Research didn’t finish for {r.failed.join(", ")}; the report covers the rest.</p>
+          {status && (
+            <Card area="status">
+              {current?.status === "running" && <WaitForReport text="The analyst is researching your holdings…" />}
+              {current?.status === "failed" && (
+                <p role="status" className="text-loss">
+                  The analysis didn’t finish: {current.error ?? "unknown error"}
+                </p>
+              )}
+              {!current && <p className="text-muted">No analysis yet. Press the button, or run the monthly check-in.</p>}
+            </Card>
           )}
 
-          <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16">
-            <Markdown text={r.briefing} className="max-w-[62ch] font-serif text-[1.15rem] leading-[1.65] text-text/90" />
-            <aside className="space-y-10">
-              <section aria-labelledby="money">
-                <h3 id="money" className="text-sm text-muted">Where new money goes</h3>
-                <p className="mt-2 border-l-2 border-dawn pl-3 text-[15px]">{r.new_money}</p>
-              </section>
-              <CorePlanBlock proposal={proposal} active={active} />
-              {r.watch.length > 0 && (
-                <section aria-labelledby="watch">
-                  <h3 id="watch" className="text-sm text-muted">Watch next month</h3>
-                  <ul className="mt-3 divide-y divide-line border-y border-line">
-                    {r.watch.map((w) => (
-                      <li key={w} className="py-2.5 text-[15px]">
-                        {w}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+          {r && f && (
+            <Card
+              size="hero"
+              area="head"
+              title={monthName(current!.month)}
+              meta={[
+                current!.finishedAt && `written ${day(current!.finishedAt)}`,
+                f.degiro_export_date && `DEGIRO data of ${day(f.degiro_export_date)}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            >
+              <p className="mt-3 max-w-[30ch] text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{r.headline}</p>
+              <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
+                <Stat label="Worth" value={eur(f.totals.worth_eur)} />
+                {f.totals.gain_eur !== null && (
+                  <Stat
+                    label="Gain on what you put in"
+                    value={`${signed(f.totals.gain_eur)} (${pct(f.totals.gain_pct ?? 0)})`}
+                    tone={f.totals.gain_eur >= 0 ? "gain" : "loss"}
+                  />
+                )}
+                <Stat label="Core / satellite" value={`${pct(f.split_pct.core)} / ${pct(f.split_pct.satellite)}`} />
+              </dl>
+              {r.failed.length > 0 && (
+                <p className="mt-3 text-sm text-dawn">Research didn’t finish for {r.failed.join(", ")}; the report covers the rest.</p>
               )}
-            </aside>
-          </div>
+            </Card>
+          )}
 
-          <section aria-labelledby="satellite" className="mt-16">
-            <h3 id="satellite" className="text-lg font-medium">Satellite, position by position</h3>
-            <ul className="mt-4 divide-y divide-line border-y border-line">
+          {r && (
+            <Card title="The analyst" area="brief" href="/finance/analyst/chat" hrefLabel="Ask the analyst">
+              <Markdown text={r.briefing} className="mt-4 max-w-[62ch] font-serif text-[1.15rem] leading-[1.65] text-text/90" />
+            </Card>
+          )}
+
+          {r && (
+            <Card title="Where new money goes" area="money">
+              <p className="mt-3 border-l-2 border-dawn pl-3 text-[15px]">{r.new_money}</p>
+            </Card>
+          )}
+
+          {r && (proposal || active) && (
+            <Card area="coreplan">
+              <CorePlanBlock proposal={proposal} active={active} />
+            </Card>
+          )}
+
+          {r && r.watch.length > 0 && (
+            <Card title="Watch next month" area="watch">
+              <ul className="mt-3 divide-y divide-line">
+                {r.watch.map((w) => (
+                  <li key={w} className="py-2.5 text-[15px]">
+                    {w}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
+          {r && f && (
+            <Card title="Satellite, position by position" area="satellite">
+              <ul className="mt-2 divide-y divide-line">
               {r.positions.map((p) => {
                 const h = f.holdings.find((x) => x.isin === p.isin);
                 const s = r.research.stocks.find((x) => x.isin === p.isin);
@@ -157,17 +193,18 @@ export default async function AnalystPage({ searchParams }: { searchParams: Prom
                   </li>
                 );
               })}
-            </ul>
-          </section>
+              </ul>
+            </Card>
+          )}
 
-          <section aria-labelledby="core" className="mt-16">
-            <h3 id="core" className="text-lg font-medium">Core</h3>
-            <p className="mt-3 max-w-[70ch] text-[15px]">{r.core.assessment}</p>
+          {r && (
+            <Card title="Core" area="core">
+            <p className="mt-4 max-w-[70ch] text-[15px]">{r.core.assessment}</p>
             <p className="mt-2 max-w-[70ch] text-sm text-muted">{r.core.currency_note}</p>
             {r.core.overlap.length > 0 && (
               <div className="mt-6">
                 <h4 className="text-sm text-muted">Stocks you also own through the core</h4>
-                <ul className="mt-2 divide-y divide-line border-y border-line">
+                <ul className="mt-2 divide-y divide-line">
                   {r.core.overlap.map((o) => (
                     <li key={`${o.stock}-${o.fund}`} className="flex items-baseline justify-between gap-4 py-2 text-[15px]">
                       <span>
@@ -182,44 +219,36 @@ export default async function AnalystPage({ searchParams }: { searchParams: Prom
             {r.research.funds.map((fund) => (
               <FundFacts key={fund.isin} fund={fund} />
             ))}
-          </section>
+            </Card>
+          )}
 
-          <p className="mt-14 text-sm text-muted">
-            Questions about this report?{" "}
-            <Link href="/finance/analyst/chat" className="text-dawn underline-offset-4 hover:underline">
-              Ask the analyst
-            </Link>
-          </p>
-          <p className="mt-2 max-w-[70ch] text-xs text-faint">
-            Analysis against your own rules, not licensed financial advice. LifeOS never places trades; every buy or sell is
-            yours to decide in DEGIRO. Numbers about your portfolio come from LifeOS; market facts come from the linked
-            sources, dated as shown.
-          </p>
-        </article>
-      )}
+          {history.length > 1 && (
+            <Card title="Earlier reports" area="history">
+              <ul className="mt-3 divide-y divide-line">
+                {history.map((h) => (
+                  <li key={h.id}>
+                    <Link
+                      href={`/finance/analyst?id=${h.id}`}
+                      aria-current={current?.id === h.id ? "page" : undefined}
+                      className="-mx-2 flex items-baseline justify-between gap-4 rounded-md px-2 py-2.5 hover:bg-surface-2"
+                    >
+                      <span className="min-w-0 truncate text-[15px]">{h.headline ?? (h.status === "failed" ? "Didn’t finish" : "Running…")}</span>
+                      <span className={`shrink-0 text-sm ${current?.id === h.id ? "text-dawn" : "text-faint"}`}>{day(h.createdAt)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+        </Bento>
+      </div>
 
-      {!current && !isSample && hasDatabase() && (
-        <p className="mt-12 text-muted">No analysis yet. Press the button, or run the monthly check-in.</p>
-      )}
-
-      {history.length > 1 && (
-        <section aria-labelledby="history" className="mt-16 border-t border-line pt-8">
-          <h2 id="history" className="text-sm text-muted">Earlier reports</h2>
-          <ul className="mt-3 divide-y divide-line">
-            {history.map((h) => (
-              <li key={h.id}>
-                <Link
-                  href={`/finance/analyst?id=${h.id}`}
-                  aria-current={current?.id === h.id ? "page" : undefined}
-                  className="-mx-2 flex items-baseline justify-between gap-4 rounded-md px-2 py-2.5 hover:bg-surface"
-                >
-                  <span className="min-w-0 truncate text-[15px]">{h.headline ?? (h.status === "failed" ? "Didn’t finish" : "Running…")}</span>
-                  <span className={`shrink-0 text-sm ${current?.id === h.id ? "text-dawn" : "text-faint"}`}>{day(h.createdAt)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {r && (
+        <p className="mt-10 max-w-[70ch] text-xs text-faint">
+          Analysis against your own rules, not licensed financial advice. LifeOS never places trades; every buy or sell is
+          yours to decide in DEGIRO. Numbers about your portfolio come from LifeOS; market facts come from the linked
+          sources, dated as shown.
+        </p>
       )}
     </>
   );

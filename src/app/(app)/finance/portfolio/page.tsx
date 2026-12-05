@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CircleAlert } from "lucide-react";
+import { Bento, Card, row, rows } from "@/components/Card";
 import { eur } from "@/lib/format";
 import { BucketToggle } from "@/modules/finance/BucketToggle";
 import type { BenchmarkResult } from "@/modules/finance/benchmark";
@@ -22,6 +23,9 @@ const PARTS: { key: "core" | "stocks"; bucket: Bucket; name: string; swatch: str
 export default async function PortfolioPage() {
   const p = await getPortfolio();
   const empty = p.total <= 0;
+  const bench = !!(p.result && p.benchmark);
+  const phone = rows(row(["worth", 2]), row([bench && "bench", 2]), row(["split", 2]), row(["rules", 2]), row(["holdings", 2]));
+  const desktop = rows(row(["worth", 6], [bench && "bench", 6]), row(["split", 7], ["rules", 5]), row(["holdings", 12]));
 
   return (
     <>
@@ -37,8 +41,7 @@ export default async function PortfolioPage() {
       )}
 
       {empty ? (
-        <section className="mt-10 max-w-[62ch] border-t border-line pt-8">
-          <h2 className="text-lg font-medium">No investments in LifeOS yet</h2>
+        <Card title="No investments in LifeOS yet" className="mt-8 max-w-2xl">
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-muted marker:text-faint">
             <li>
               In DEGIRO, export <span className="text-text">Portfolio</span> and <span className="text-text">Transactions</span>{" "}
@@ -52,12 +55,12 @@ export default async function PortfolioPage() {
               .
             </li>
           </ol>
-        </section>
+        </Card>
       ) : (
-        <>
-          <section aria-labelledby="total" className="mt-10">
-            <h2 id="total" className="text-sm text-muted">Worth now</h2>
-            <p className="mt-1 text-5xl font-semibold tracking-tight">{eur(p.total)}</p>
+        <div className="mt-8">
+          <Bento phone={phone} desktop={desktop}>
+          <Card size="hero" title="Worth now" area="worth">
+            <p className="mt-3 text-5xl font-semibold tracking-tight">{eur(p.total)}</p>
             {p.result && (
               <dl className="mt-4 flex flex-wrap gap-x-10 gap-y-3">
                 <Stat label="You put in" value={eur(p.result.putIn)} />
@@ -85,16 +88,17 @@ export default async function PortfolioPage() {
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-          </section>
+          </Card>
 
           {p.result && p.benchmark && <Benchmark you={p.result} b={p.benchmark} />}
 
-          <section aria-labelledby="split" className="mt-10 max-w-3xl">
-            <h2 id="split" className="text-sm text-muted">Split</h2>
+          <Card title="Split" area="split">
             <SplitBar parts={p.parts} total={p.total} />
             <TargetBar />
+          </Card>
 
-            <ul className="mt-6 space-y-3" aria-label="How your portfolio compares with your rules">
+          <Card title="Your rules" area="rules">
+            <ul className="mt-4 space-y-3" aria-label="How your portfolio compares with your rules">
               {p.flags.map((f) => (
                 <li key={f.text} className="flex max-w-[62ch] items-start gap-2.5">
                   {f.kind === "trim" ? (
@@ -107,14 +111,13 @@ export default async function PortfolioPage() {
               ))}
             </ul>
 
-            <dl className="mt-8 divide-y divide-line border-y border-line text-[15px]">
+            <dl className="mt-6 divide-y divide-line border-t border-line text-[15px]">
               <Rule label="Core" target={`${pct(POLICY.core)} target`} now={pct(p.shares.core)} />
               <Rule label="Satellite" target={`${pct(POLICY.satellite)} target, trim only above ${pct(POLICY.trimAbove)}`} now={pct(p.shares.satellite)} alert={p.shares.satellite > POLICY.trimAbove} />
             </dl>
-          </section>
+          </Card>
 
-          <section aria-labelledby="holdings" className="mt-14 max-w-3xl">
-            <h2 id="holdings" className="text-sm text-muted">Holdings</h2>
+          <Card title="Holdings" area="holdings">
             <p className="mt-1 text-xs text-faint">
               LifeOS guessed the core and satellite groups: broad index funds are core, single stocks and sector funds are
               satellite. Move anything it got wrong.
@@ -122,11 +125,12 @@ export default async function PortfolioPage() {
             {PARTS.map((part) => (
               <HoldingGroup key={part.key} title={part.name} swatch={part.swatch} rows={p.holdings.filter((h) => h.bucket === part.bucket)} />
             ))}
-          </section>
-        </>
+          </Card>
+          </Bento>
+        </div>
       )}
 
-      <p className="mt-14 max-w-[62ch] text-xs text-faint">
+      <p className="mt-10 max-w-[62ch] text-xs text-faint">
         Analysis against your own rules, not licensed financial advice. LifeOS never places trades. The Analyst tab has the
         monthly review: stock checks with sources, fund costs and overlap.
       </p>
@@ -202,7 +206,7 @@ function HoldingGroup({ title, swatch, rows }: { title: string; swatch: string; 
         <span className={`size-2 rounded-sm ${swatch}`} aria-hidden="true" />
         {title}
       </h3>
-      <ul className="mt-1.5 divide-y divide-line border-y border-line">
+      <ul className="mt-1.5 divide-y divide-line">
         {rows.map((h) => (
           <li key={h.symbol} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
             <div className="min-w-0 flex-1 basis-48">
@@ -252,8 +256,7 @@ function Benchmark({ you, b }: { you: NonNullable<PortfolioView["result"]>; b: B
     { label: "All-world instead", value: b.value, gain: b.gainPct / 100, bar: "bg-muted/45" },
   ];
   return (
-    <section aria-labelledby="bench" className="mt-10 max-w-3xl">
-      <h2 id="bench" className="text-sm text-muted">Against an all-world fund</h2>
+    <Card title="Against an all-world fund" area="bench">
       <p className="mt-2 max-w-[62ch] text-[15px]">
         {Math.abs(diff) < 50
           ? "You’re level with "
@@ -265,14 +268,14 @@ function Benchmark({ you, b }: { you: NonNullable<PortfolioView["result"]>; b: B
       <div className="mt-5">
         <ul className="space-y-2.5">
           {rows.map((r) => (
-            <li key={r.label} className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-3 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
+            <li key={r.label} className="grid grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-3">
               <span className="text-sm text-muted">{r.label}</span>
               <span className="relative block" aria-hidden="true">
                 <span className={`block h-3 rounded-r-[4px] ${r.bar}`} style={{ width: `${(r.value / max) * 100}%` }} />
                 {/* Where the money you put in sits on this scale */}
                 <span className="absolute -inset-y-1 w-0.5 rounded-full bg-dawn" style={{ left: `${(you.putIn / max) * 100}%` }} />
               </span>
-              <span className="min-w-[8.5rem] text-right text-sm tabular-nums">
+              <span className="text-right text-sm tabular-nums">
                 {eur(r.value)}{" "}
                 <span className={r.gain >= 0 ? "text-gain" : "text-loss"}>{signedPct(r.gain)}</span>
               </span>
@@ -284,6 +287,6 @@ function Benchmark({ you, b }: { you: NonNullable<PortfolioView["result"]>; b: B
         The gold mark is the {eur(you.putIn)} you put in. All-world price of {shortDate(b.priceDate)}, valued on the same day as your DEGIRO
         export. Your S&amp;P 500 fund pays dividends out to cash, which isn’t counted here; the all-world fund reinvests them.
       </p>
-    </section>
+    </Card>
   );
 }

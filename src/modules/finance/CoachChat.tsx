@@ -152,7 +152,7 @@ export function CoachChat({
                   type="button"
                   disabled={busy || Boolean(disabledReason)}
                   onClick={() => ask(s)}
-                  className="rounded-full border border-line px-3.5 py-1.5 text-sm text-muted hover:bg-surface hover:text-text disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-dawn"
+                  className="rounded-full border border-line px-3.5 py-1.5 text-sm text-muted hover:bg-surface-2 hover:text-text disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-dawn"
                 >
                   {s}
                 </button>
@@ -165,7 +165,7 @@ export function CoachChat({
           {messages.map((m) =>
             m.role === "user" ? (
               <li key={m.id} className="flex justify-end">
-                <p className="max-w-[85%] whitespace-pre-wrap rounded-lg bg-surface px-4 py-2.5 text-[15px] sm:max-w-[75%]">
+                <p className="max-w-[85%] whitespace-pre-wrap rounded-lg bg-surface-2 px-4 py-2.5 text-[15px] sm:max-w-[75%]">
                   <span className="sr-only">You: </span>
                   {m.text}
                 </p>
@@ -212,7 +212,7 @@ export function CoachChat({
         <label htmlFor="ask" className="sr-only">
           Your question
         </label>
-        <div className="flex items-end gap-2 rounded-lg border border-line bg-surface p-2 focus-within:outline-2 focus-within:outline-dawn">
+        <div className="flex items-end gap-2 rounded-lg border border-line bg-surface-2 p-2 focus-within:outline-2 focus-within:outline-dawn">
           <textarea
             id="ask"
             ref={boxRef}

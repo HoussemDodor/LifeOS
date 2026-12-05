@@ -1,3 +1,4 @@
+import { Bento, Card, row } from "@/components/Card";
 import { time } from "@/lib/format";
 import { getTodayData } from "@/modules/today/data";
 
@@ -13,11 +14,15 @@ export default async function InboxPage() {
       <h1 className="text-3xl font-semibold tracking-tight">Inbox & agenda</h1>
       <p className="mt-2 text-muted">Last 24 hours of your Outlook inbox, matched to today’s meetings.</p>
 
-      <div className="mt-12 space-y-12">
+      <div className="mt-8">
+        <Bento phone={[["agenda", "agenda"], ["mail", "mail"]]} desktop={[row(["agenda", 7], ["mail", 5])]}>
+        <Card title="Today’s meetings" area="agenda">
+        {events.length === 0 && <p className="mt-4 text-muted">No meetings today.</p>}
+        <div className="mt-4 divide-y divide-line">
         {events.map((ev) => {
           const related = emails.filter((m) => ev.relatedEmailIds?.includes(m.id));
           return (
-            <section key={ev.id} className="grid gap-4 sm:grid-cols-[7rem_minmax(0,1fr)]">
+            <section key={ev.id} className="grid gap-x-4 gap-y-1 py-4 first:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]">
               <p className="text-sm tabular-nums text-muted">
                 {time(ev.start)}–{time(ev.end)}
               </p>
@@ -39,10 +44,11 @@ export default async function InboxPage() {
             </section>
           );
         })}
+        </div>
+        </Card>
 
-        <section className="grid gap-4 sm:grid-cols-[7rem_minmax(0,1fr)]">
-          <p className="text-sm text-muted">Other mail</p>
-          <ul className="space-y-3">
+        <Card title="Other mail" area="mail">
+          <ul className="mt-4 space-y-4">
             {emails
               .filter((m) => !events.some((ev) => ev.relatedEmailIds?.includes(m.id)))
               .map((m) => (
@@ -54,7 +60,8 @@ export default async function InboxPage() {
                 </li>
               ))}
           </ul>
-        </section>
+        </Card>
+        </Bento>
       </div>
     </>
   );

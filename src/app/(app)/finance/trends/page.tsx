@@ -1,3 +1,4 @@
+import { Bento, Card, row, rows } from "@/components/Card";
 import { TrendingDown, TrendingUp, Minus } from "lucide-react";
 import { eur } from "@/lib/format";
 import { getTrends, type Verdict } from "@/modules/finance/trends";
@@ -34,6 +35,23 @@ export default async function TrendsPage() {
   const nowTotal = now ? now.bank + now.investments : 0;
   const change = now && start ? nowTotal - (start.bank + start.investments) : 0;
   const latestIdx = v.latestComplete ? v.months.findIndex((m) => m.month === v.latestComplete) : -1;
+  const hasVerdict = v.verdicts.length > 0;
+  const hasCats = v.categories.length > 0 && !!v.latestComplete;
+  const askBalance = v.missingBalance.length > 0;
+  const phone = rows(
+    row([hasVerdict && "verdict", 2]),
+    row([askBalance && "balance", 2]),
+    row([!!now && "worth", 2]),
+    row(["saved", 2]),
+    row([hasCats && "cats", 2]),
+    row(["numbers", 2]),
+  );
+  const desktop = rows(
+    row([hasVerdict && "verdict", 7], [askBalance && "balance", 5]),
+    row([!!now && "worth", 12]),
+    row(["saved", 12]),
+    row([hasCats && "cats", 8], ["numbers", 4]),
+  );
 
   return (
     <>
@@ -46,21 +64,27 @@ export default async function TrendsPage() {
         <p className="mt-4 inline-block rounded-md border border-line px-2.5 py-1 text-xs text-muted">Showing sample data.</p>
       )}
 
-      {v.verdicts.length > 0 && (
-        <section aria-labelledby="verdict" className="mt-10">
-          <h2 id="verdict" className="text-sm text-muted">The verdict</h2>
-          <ul className="mt-3 max-w-[68ch] divide-y divide-line border-y border-line">
+      <div className="mt-8">
+      <Bento phone={phone} desktop={desktop}>
+      {hasVerdict && (
+        <Card title="The verdict" area="verdict">
+          <ul className="mt-2 divide-y divide-line">
             {v.verdicts.map((x, i) => (
               <VerdictLine key={i} v={x} />
             ))}
           </ul>
-        </section>
+        </Card>
+      )}
+
+      {askBalance && (
+        <Card title="Add your ING balance" area="balance">
+          <BankBalanceForm accounts={v.missingBalance} today={amsterdamYmd(new Date())} />
+        </Card>
       )}
 
       {now && (
-        <section aria-labelledby="worth" className="mt-14">
-          <h2 id="worth" className="text-sm text-muted">{v.bankKnown ? "Net worth" : "Investments"}</h2>
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <Card size="hero" title={v.bankKnown ? "Net worth" : "Investments"} area="worth">
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <p className="text-4xl font-semibold tabular-nums tracking-tight">{eur(nowTotal)}</p>
             {v.worth.length > 1 && (
               <p className={`text-sm tabular-nums ${change >= 0 ? "text-gain" : "text-loss"}`}>
@@ -75,31 +99,28 @@ export default async function TrendsPage() {
               this shows your investments only.
             </p>
           )}
-          <BankBalanceForm accounts={v.missingBalance} today={amsterdamYmd(new Date())} />
           <p className="mt-3 max-w-[62ch] text-xs text-faint">
             Bank is your ING balance at each month end. DEGIRO only gives today’s value, so past months count your
             investments at the money you put in. Every new DEGIRO upload adds a real value.
             {!v.hasSavings && " Your ING savings account isn’t uploaded yet, so it’s not in here."}
           </p>
-        </section>
+        </Card>
       )}
 
-      <section aria-labelledby="saved" className="mt-14">
-        <h2 id="saved" className="text-sm text-muted">Saved each month</h2>
+      <Card title="Saved each month" area="saved">
         <p className="mt-1 text-xs text-faint">
           What came in minus what you spent. Investing and transfers to savings don’t count as spending.
           {!last.complete && <> Striped: {monthOnly(last.month)} so far.</>}
         </p>
         <SavedChart months={v.months} target={v.target} />
-      </section>
+      </Card>
 
-      {v.categories.length > 0 && v.latestComplete && (
-        <section aria-labelledby="cats" className="mt-14">
-          <h2 id="cats" className="text-sm text-muted">Where it goes</h2>
+      {hasCats && v.latestComplete && (
+        <Card title="Where it goes" area="cats">
           <p className="mt-1 text-xs text-faint">
             {monthOnly(v.latestComplete)} against your usual (the average of the months before, up to six).
           </p>
-          <ul className="mt-3 divide-y divide-line border-y border-line">
+          <ul className="mt-3 divide-y divide-line">
             {v.categories.slice(0, 10).map((c) => {
               const pct = c.average > 0 ? Math.round((c.diff / c.average) * 100) : null;
               const loud = Math.abs(c.diff) >= 50 && (pct === null || Math.abs(pct) >= 15);
@@ -122,13 +143,14 @@ export default async function TrendsPage() {
               );
             })}
           </ul>
-        </section>
+        </Card>
       )}
 
-      <details className="mt-14 border-t border-line pt-6">
-        <summary className="cursor-pointer text-sm text-muted hover:text-text">Show the numbers as a table</summary>
+      <Card title="The numbers" area="numbers">
+      <details className="mt-3">
+        <summary className="cursor-pointer text-sm text-muted hover:text-text">Show every month as a table</summary>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[420px] text-sm tabular-nums">
+          <table className="w-full min-w-[300px] text-sm tabular-nums">
             <thead className="text-left text-xs text-faint">
               <tr>
                 <th className="py-2 font-normal">Month</th>
@@ -153,6 +175,9 @@ export default async function TrendsPage() {
           </table>
         </div>
       </details>
+      </Card>
+      </Bento>
+      </div>
     </>
   );
 }

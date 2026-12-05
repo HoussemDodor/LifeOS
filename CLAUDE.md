@@ -59,7 +59,7 @@ Bigger features: propose a short plan first, build in small deployable steps.
   `<Card>` (`src/components/Card.tsx`) inside a `<Bento>` grid that names its
   areas for phone (2 columns) and desktop (12 columns). Cards differ in size by
   importance (`hero` / `base` / `tile`); no drop shadows, no gradient washes.
-  Today is done; other screens move over one by one. Inside a card, rows still
+  Every screen in the app uses it. Inside a card, rows still
   use hairlines (`border-line`).
 - Every screen must work at 375px wide. Keyboard focus stays visible.
 - Navigation: modules come from `registry.ts` (desktop sidebar, phone bottom tab

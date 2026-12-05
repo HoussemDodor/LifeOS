@@ -43,7 +43,7 @@ export function HabitsBoard({
   return (
     <>
       {habits.length > 0 && (
-        <div className="mt-10 flex items-baseline justify-between">
+        <div className="flex items-baseline justify-between">
           <h2 className="text-sm text-muted">Last 7 days</h2>
           <button
             type="button"
@@ -55,7 +55,7 @@ export function HabitsBoard({
         </div>
       )}
 
-      <ul className="mt-4 divide-y divide-line border-y border-line empty:border-0">
+      <ul className="mt-4 divide-y divide-line">
         {habits.map((h) => {
           const done = new Set(h.done);
           return (
@@ -182,12 +182,12 @@ function EditRow({ habit, pending, run }: { habit: HabitView; pending: boolean; 
         value={name}
         maxLength={60}
         onChange={(e) => setName(e.target.value)}
-        className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-[15px] focus-visible:border-faint focus-visible:outline-2 focus-visible:outline-dawn"
+        className="min-w-0 flex-1 rounded-md border border-line bg-ink/60 px-3 py-2 text-[15px] focus-visible:border-faint focus-visible:outline-2 focus-visible:outline-dawn"
       />
       <button
         type="submit"
         disabled={pending || name.trim() === habit.name}
-        className="rounded-md border border-line px-3 py-2 text-sm hover:bg-surface disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-dawn"
+        className="rounded-md border border-line px-3 py-2 text-sm hover:bg-surface-2 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-dawn"
       >
         Rename
       </button>
@@ -230,7 +230,7 @@ function AddHabit({ pending, run, first }: { pending: boolean; run: Run; first: 
         maxLength={60}
         placeholder={first ? "Your first habit, e.g. Read 20 pages" : "Another habit"}
         onChange={(e) => setName(e.target.value)}
-        className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-[15px] placeholder:text-faint focus-visible:border-faint focus-visible:outline-2 focus-visible:outline-dawn"
+        className="min-w-0 flex-1 rounded-md border border-line bg-ink/60 px-3 py-2 text-[15px] placeholder:text-faint focus-visible:border-faint focus-visible:outline-2 focus-visible:outline-dawn"
       />
       <button
         type="submit"

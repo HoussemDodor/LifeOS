@@ -6,7 +6,7 @@ import { decideCorePlan, startAnalysis } from "./analyst-actions";
 const primary =
   "rounded-md bg-dawn px-4 py-2 text-sm font-medium text-ink hover:opacity-90 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dawn";
 const quiet =
-  "rounded-md border border-line px-3 py-1.5 text-sm hover:bg-surface disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-dawn";
+  "rounded-md border border-line px-3 py-1.5 text-sm hover:bg-surface-2 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-dawn";
 
 export function RunAnalysis({ label, disabled }: { label: string; disabled: boolean }) {
   const [error, setError] = useState<string | null>(null);

@@ -59,6 +59,23 @@ export function Card({
 }
 
 /**
+ * One grid row from [area, columns] pairs, e.g. row(["brief", 8], ["tasks", 4]).
+ * Pairs with a falsy area are skipped, so optional cards drop out cleanly;
+ * the last card widens to fill the row.
+ */
+export function row(...parts: [string | false | null | undefined, number][]): string[] {
+  const kept = parts.filter((p): p is [string, number] => !!p[0]);
+  if (!kept.length) return [];
+  const out = kept.flatMap(([a, n]) => Array<string>(n).fill(a));
+  const want = parts.reduce((s, [, n]) => s + n, 0);
+  if (out.length < want) out.push(...Array<string>(want - out.length).fill(kept.at(-1)![0]));
+  return out;
+}
+
+/** Drops rows that ended up empty. */
+export const rows = (...r: string[][]) => r.filter((x) => x.length);
+
+/**
  * A grid of cards in different sizes. Areas are given per breakpoint as rows of
  * names, so each screen can say exactly how its cards fit together:
  *   phone: 2 columns, desktop (lg): 12 columns.

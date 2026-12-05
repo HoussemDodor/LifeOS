@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Bento, Card, row, rows } from "@/components/Card";
 import { eur } from "@/lib/format";
 import { getFinance, type AccountView, type HoldingView } from "@/modules/finance/data";
 import { ImportExports, ReapplyRules } from "@/modules/finance/ImportExports";
@@ -26,6 +26,26 @@ export default async function FinancePage() {
   const ingLatest = bank.map((a) => a.latestTxn).filter(Boolean).sort().at(-1) ?? null;
   const hasAnything = accounts.length > 0;
 
+  const holdingRows = holdingsOf(degiro);
+  const phone = rows(
+    row(["ing", 1], ["degiro", 1]),
+    row([hasAnything && "worth", 2]),
+    row([!!month && "month", 2]),
+    row([bank.length > 0 && "accounts", 2]),
+    row([holdingRows.length > 0 && "holdings", 2]),
+    row([transactions.length > 0 && "txns", 2]),
+    row(["import", 2]),
+  );
+  const desktop = hasAnything
+    ? rows(
+        row(["worth", 8], ["ing", 4]),
+        row(["worth", 8], ["degiro", 4]),
+        row([!!month && "month", 7], [bank.length > 0 && "accounts", 5]),
+        row([holdingRows.length > 0 && "holdings", 7], ["import", 5]),
+        row([transactions.length > 0 && "txns", 12]),
+      )
+    : rows(row(["ing", 6], ["degiro", 6]), row(["import", 12]));
+
   return (
     <>
       <h1 className="text-3xl font-semibold tracking-tight">Finance</h1>
@@ -38,60 +58,34 @@ export default async function FinancePage() {
         </p>
       )}
 
-      <section aria-labelledby="sources" className="mt-10">
-        <h2 id="sources" className="sr-only">Your data</h2>
-        <ul className="grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2">
+      <div className="mt-8">
+        <Bento phone={phone} desktop={desktop}>
           <Source
+            area="ing"
             name="ING"
             status={ingLatest ? `Up to ${shortDate(ingLatest)}` : "No export yet"}
             stale={!ingLatest || daysSince(ingLatest) > 35}
           />
           <Source
+            area="degiro"
             name="DEGIRO"
             status={degiro?.balanceAsOf ? `Portfolio of ${shortDate(degiro.balanceAsOf)}` : "No export yet"}
             stale={!degiro?.balanceAsOf || daysSince(degiro.balanceAsOf) > 35}
           />
-        </ul>
-      </section>
 
-
-      {hasAnything && (
-        <section aria-labelledby="worth" className="mt-12">
-          <h2 id="worth" className="text-sm text-muted">Net worth</h2>
-          <p className="mt-2 text-4xl font-semibold tabular-nums tracking-tight">{eur(total)}</p>
-          <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-sm">
-            <Part label="Bank" value={bankTotal} />
-            {degiro && <Part label="Investments" value={invested} />}
-          </dl>
-        </section>
-      )}
-
-      {hasAnything && (
-        <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
-          {bank.length > 0 && (
-            <section aria-labelledby="accounts">
-              <h2 id="accounts" className="text-sm text-muted">Bank accounts</h2>
-              <ul className="mt-3 divide-y divide-line border-y border-line">
-                {bank.map((a) => (
-                  <li key={a.id} className="flex items-baseline justify-between gap-4 py-3.5">
-                    <div className="min-w-0">
-                      <p className="truncate text-[15px]">{a.name}</p>
-                      <p className="text-xs text-faint">
-                        {a.kind === "savings" ? "Savings" : "Current account"}
-                        {a.balanceAsOf && ` · balance on ${shortDate(a.balanceAsOf)}`}
-                      </p>
-                    </div>
-                    <p className="shrink-0 tabular-nums">{a.balance === null ? "—" : cents(a.balance)}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
+          {hasAnything && (
+            <Card size="hero" title="Net worth" area="worth" href="/finance/trends" hrefLabel="Trends">
+              <p className="mt-4 text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl">{eur(total)}</p>
+              <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+                <Part label="Bank" value={bankTotal} />
+                {degiro && <Part label="Investments" value={invested} />}
+              </dl>
+            </Card>
           )}
 
           {month && (
-            <section aria-labelledby="month">
-              <h2 id="month" className="text-sm text-muted">{monthName(month.month)}</h2>
-              <dl className="mt-2 flex gap-10">
+            <Card title={monthName(month.month)} area="month">
+              <dl className="mt-3 flex gap-10">
                 <div>
                   <dt className="text-xs text-faint">Spent (your share)</dt>
                   <dd className="text-2xl font-semibold tabular-nums tracking-tight">{eur(month.spent)}</dd>
@@ -102,7 +96,7 @@ export default async function FinancePage() {
                 </div>
               </dl>
               {month.byCategory.length > 0 && (
-                <ul className="mt-6 divide-y divide-line border-y border-line">
+                <ul className="mt-5 divide-y divide-line border-t border-line">
                   {month.byCategory.slice(0, 7).map((c) => (
                     <li key={c.category} className="flex justify-between gap-4 py-2.5 text-[15px]">
                       <span>{c.category}</span>
@@ -114,56 +108,57 @@ export default async function FinancePage() {
               <p className="mt-3 text-xs text-faint">
                 Transfers between your own accounts, investing and Tikkie paybacks don’t count as spending or income.
               </p>
-            </section>
+            </Card>
           )}
-        </div>
-      )}
 
-      {holdingsOf(degiro).length > 0 && (
-        <section aria-labelledby="holdings" className="mt-16">
-          <h2 id="holdings" className="text-sm text-muted">Investments</h2>
-          <Holdings title="DEGIRO" rows={holdingsOf(degiro)} total={invested} />
-          <p className="mt-3 text-xs text-faint">
-            Share of all investments.{" "}
-            <Link href="/finance/portfolio" className="text-dawn underline-offset-4 hover:underline">
-              See them against your rules
-            </Link>
-          </p>
-        </section>
-      )}
+          {bank.length > 0 && (
+            <Card title="Bank accounts" area="accounts">
+              <ul className="mt-3 divide-y divide-line">
+                {bank.map((a) => (
+                  <li key={a.id} className="flex items-baseline justify-between gap-4 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-[15px]">{a.name}</p>
+                      <p className="text-xs text-faint">
+                        {a.kind === "savings" ? "Savings" : "Current account"}
+                        {a.balanceAsOf && ` · balance on ${shortDate(a.balanceAsOf)}`}
+                      </p>
+                    </div>
+                    <p className="shrink-0 tabular-nums">{a.balance === null ? "—" : cents(a.balance)}</p>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
-      {transactions.length > 0 && (
-        <section aria-labelledby="txns" className="mt-16">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="txns" className="text-sm text-muted">Recent transactions</h2>
-            <div className="text-xs text-faint">
-              Tap one to fix its category or a Tikkie match · <ReapplyRules />
+          {holdingRows.length > 0 && (
+            <Card title="Investments" meta="share of all investments" area="holdings" href="/finance/portfolio" hrefLabel="Portfolio">
+              <Holdings title="DEGIRO" rows={holdingRows} total={invested} />
+            </Card>
+          )}
+
+          {transactions.length > 0 && (
+            <Card title="Recent transactions" area="txns" meta={<span>Tap one to fix its category or a Tikkie match · <ReapplyRules /></span>}>
+              <TransactionList transactions={transactions} showAccount={bank.length > 1} />
+            </Card>
+          )}
+
+          <Card title={hasAnything ? "Upload this month’s exports" : "Upload your exports"} area="import">
+            <div className="mt-4">
+              <ImportExports first={!hasAnything} />
             </div>
-          </div>
-          <TransactionList transactions={transactions} showAccount={bank.length > 1} />
-        </section>
-      )}
-
-      <section aria-labelledby="import" className={hasAnything ? "mt-16 border-t border-line pt-8" : "mt-12"}>
-        <h2 id="import" className={hasAnything ? "text-sm text-muted" : "text-lg font-medium"}>
-          {hasAnything ? "Upload this month’s exports" : "Upload your exports"}
-        </h2>
-        <div className="mt-4">
-          <ImportExports first={!hasAnything} />
-        </div>
-      </section>
+          </Card>
+        </Bento>
+      </div>
     </>
   );
 }
 
-function Source({ name, status, stale }: { name: string; status: string; stale: boolean }) {
+function Source({ area, name, status, stale }: { area: string; name: string; status: string; stale: boolean }) {
   return (
-    <li className="flex items-baseline justify-between gap-3 bg-ink px-4 py-3">
-      <div className="min-w-0">
-        <p className="text-[15px]">{name}</p>
-        <p className={`text-xs ${stale ? "text-dawn" : "text-faint"}`}>{status}</p>
-      </div>
-    </li>
+    <Card size="tile" area={area}>
+      <p className="text-[15px]">{name}</p>
+      <p className={`mt-0.5 text-xs ${stale ? "text-dawn" : "text-faint"}`}>{status}</p>
+    </Card>
   );
 }
 
@@ -181,7 +176,7 @@ function Holdings({ title, rows, total }: { title: string; rows: HoldingView[]; 
   return (
     <div className="mt-4">
       <h3 className="text-xs text-faint">{title}</h3>
-      <ul className="mt-1 divide-y divide-line border-y border-line">
+      <ul className="mt-1 divide-y divide-line">
         {rows.map((h) => (
           <li key={h.symbol} className="flex items-baseline justify-between gap-4 py-2.5">
             <div className="min-w-0">

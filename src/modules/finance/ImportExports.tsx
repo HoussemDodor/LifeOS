@@ -25,7 +25,7 @@ export function ImportExports({ first }: { first: boolean }) {
       <p className="text-sm text-faint">Drop all files in at once. Overlapping periods are fine: nothing is imported twice.</p>
 
       <div className="flex flex-wrap items-center gap-3">
-        <label className="cursor-pointer rounded-md border border-line px-4 py-2 text-sm hover:bg-surface focus-within:outline-2 focus-within:outline-dawn">
+        <label className="cursor-pointer rounded-md border border-line px-4 py-2 text-sm hover:bg-surface-2 focus-within:outline-2 focus-within:outline-dawn">
           {chosen.length ? "Choose other files" : "Choose CSV files"}
           <input
             type="file"
@@ -40,7 +40,7 @@ export function ImportExports({ first }: { first: boolean }) {
           type="submit"
           disabled={pending || !chosen.length}
           className={`rounded-md px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dawn disabled:opacity-40 ${
-            first ? "bg-dawn text-ink hover:opacity-90" : "border border-line hover:bg-surface"
+            first ? "bg-dawn text-ink hover:opacity-90" : "border border-line hover:bg-surface-2"
           }`}
         >
           {pending ? "Importing…" : "Import"}

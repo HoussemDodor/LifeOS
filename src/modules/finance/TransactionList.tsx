@@ -38,7 +38,7 @@ export function TransactionList({ transactions, showAccount }: { transactions: T
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpen(isOpen ? null : t.id)}
-                    className="-mx-2 flex w-[calc(100%+1rem)] items-baseline justify-between gap-4 rounded-md px-2 py-2.5 text-left hover:bg-surface focus-visible:outline-2 focus-visible:outline-dawn"
+                    className="-mx-2 flex w-[calc(100%+1rem)] items-baseline justify-between gap-4 rounded-md px-2 py-2.5 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-dawn"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-[15px]">{t.counterparty}</span>
@@ -75,7 +75,7 @@ function CategoryEditor({ txn, onDone }: { txn: TxnView; onDone: () => void }) {
 
   return (
     <form
-      className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-surface px-3 py-3 text-sm"
+      className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-ink/60 px-3 py-3 text-sm"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -126,7 +126,7 @@ function PaybackEditor({ txn }: { txn: TxnView }) {
     });
 
   return (
-    <div className="mb-3 space-y-3 rounded-md bg-surface px-3 py-3 text-sm">
+    <div className="mb-3 space-y-3 rounded-md bg-ink/60 px-3 py-3 text-sm">
       <p className="text-muted">
         {txn.offsets
           ? `Matched ${txn.offsets.source === "auto" ? "automatically" : "by you"} to ${txn.offsets.label}. It’s subtracted from that payment, so only your share counts as spending.`
