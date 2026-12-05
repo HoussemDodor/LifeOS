@@ -38,6 +38,7 @@ export const modules: LifeModule[] = [
     description: "ING and DEGIRO",
     sections: [
       { name: "Overview", href: "/finance" },
+      { name: "Trends", href: "/finance/trends" },
       { name: "Check-in", href: "/finance/checkin" },
       { name: "Coach", href: "/finance/coach" },
       { name: "Portfolio", href: "/finance/portfolio" },

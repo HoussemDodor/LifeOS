@@ -201,6 +201,11 @@ async function saveDegiro(portfolio: DegiroHolding[] | null, trades: DegiroTrade
       .from("finance_accounts")
       .update({ balance: Math.round(total * 100) / 100, balance_as_of: now.slice(0, 10) })
       .eq("id", accountId);
+    // A real value for the Trends net-worth line (the bank part is worked out when read).
+    const { error: snapError } = await db()
+      .from("net_worth_daily")
+      .upsert({ date: now.slice(0, 10), investments: Math.round(total * 100) / 100 }, { onConflict: "date" });
+    if (snapError) console.error("net worth snapshot:", snapError.message);
     parts.push(`${plural(portfolio.length, "position")} worth ${eurText(total)}`);
   }
 
