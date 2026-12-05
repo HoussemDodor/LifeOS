@@ -22,6 +22,7 @@ Last updated: 2026-12-05
 | P6 | Works on phone as well as desktop | ✅ |
 | P7 | Installable as a home-screen app on iPhone (PWA manifest + icon), opens full screen | ✅ manifest, dawn icon, standalone mode, status-bar safe area |
 | P11 | AI usage and costs tracker in the bottom-left of the sidebar: token use and spend of the LifeOS AI agents (spending coach, portfolio analyst, chats), e.g. this month vs the API spend cap | ✅ every Claude call logged in `ai_usage`; sidebar shows this month in US$ vs `AI_SPEND_CAP_USD` ($10), per feature on hover |
+| P12 | *(suggested)* Modern card layout: bento cards of different sizes on every screen, same dark palette and dawn accent | ✅ 2026-12-05: `Card`/`Bento` in `src/components/Card.tsx`; Today, Inbox, all Finance tabs, Health, Habits |
 
 ## 2. Inbox, agenda and to-dos
 
@@ -85,7 +86,7 @@ change my positions and which trades or ETFs to consider.
 | # | Requirement | Status |
 |---|---|---|
 | H1 | Fixed gym schedule built into my routines (below) | ✅ Today ribbon + clash warning, Health & training screen, morning brief (schedule in `src/modules/health/schedule.json`) |
-| H2 | Hevy workouts synced (Hevy API, needs Hevy Pro) | ⬜ |
+| H2 | Hevy workouts synced (Hevy API, needs Hevy Pro) | ⬜ asked for on 2026-12-05, not started: needs Houssem's Hevy API key (Hevy Pro) and his choices on what to show |
 | H3 | Apple Health (sleep, steps) via Health Auto Export → LifeOS webhook | ⬜ |
 | H4 | Habit streaks | 🟡 live: Habits screen (tick last 7 days, current/best streak, 12-week history) + Today block, Supabase `habits`/`habit_checks`; confirm by adding your habits |
 

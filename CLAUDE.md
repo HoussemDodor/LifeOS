@@ -41,6 +41,10 @@ Bigger features: propose a short plan first, build in small deployable steps.
 | `src/middleware.ts` | Login gate for every route except `/login` and `/api/auth/*` |
 | `src/lib/notion.ts`, `src/modules/today/data.ts` | Reads briefing + tasks from Notion |
 | `src/lib/supabase.ts` | Server-only Supabase client (secret key) |
+| `src/components/Card.tsx` | `Card`, `Bento`, `row()`: the card layout every screen uses |
+| `src/modules/finance/trends.ts` | Trends numbers: months, net worth walk-back from the ING balance, verdict rules |
+| `src/modules/finance/actions.ts` | ING/DEGIRO CSV import (also saves the daily portfolio value) |
+| `docs/finance-agents.md` | Spec for the spending coach and portfolio analyst |
 | `supabase/migrations/` | Database schema history |
 | `routines/morning-brief.md` | Instructions for the 16:30 cloud brief routine |
 | `docs/REQUIREMENTS.md` | Requirements checklist: the definition of done |

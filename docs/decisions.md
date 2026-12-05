@@ -31,6 +31,15 @@
 | Recovery email | Sent through Resend to `OWNER_EMAIL` only |
 | Design | The frontend-design skill was applied: graphite-indigo base, a dawn-amber accent, Schibsted Grotesk + Newsreader, and a "day ribbon" as the one bold element |
 
+## 2026-12-05
+
+| Topic | Decision |
+|---|---|
+| Trends (F4) | New Finance → Trends tab. Verdict from fixed rules, no AI cost. Past investment values count at money put in; every DEGIRO upload adds a real value |
+| ING balance | His ING exports have no balance column, so he types the balance in once with its date; LifeOS works back and forward from the transactions. (Re-uploading an export *with* the balance column would duplicate rows: the import's dedupe hash includes the balance.) |
+| Layout | **Bento cards** on every screen (Today first, then all). Same dark palette, dawn accent and fonts; no drop shadows or gradient washes. Replaces the earlier "hairlines, no cards" rule |
+| Crypto | Dropped: no Bitvavo, no crypto rules |
+
 ## Still open
 - GitHub: no connector or CLI is available in this session yet. The code is committed locally in `app/`.
 - How the cloud routine writes to Supabase: a token-protected `POST /api/ingest/briefing` endpoint (next step)
