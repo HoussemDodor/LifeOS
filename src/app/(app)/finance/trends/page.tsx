@@ -2,6 +2,8 @@ import { TrendingDown, TrendingUp, Minus } from "lucide-react";
 import { eur } from "@/lib/format";
 import { getTrends, type Verdict } from "@/modules/finance/trends";
 import { MiniBars, SavedChart, WorthChart } from "@/modules/finance/TrendCharts";
+import { BankBalanceForm } from "@/modules/finance/BankBalanceForm";
+import { amsterdamYmd } from "@/modules/finance/facts";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +75,7 @@ export default async function TrendsPage() {
               this shows your investments only.
             </p>
           )}
+          <BankBalanceForm accounts={v.missingBalance} today={amsterdamYmd(new Date())} />
           <p className="mt-3 max-w-[62ch] text-xs text-faint">
             Bank is your ING balance at each month end. DEGIRO only gives today’s value, so past months count your
             investments at the money you put in. Every new DEGIRO upload adds a real value.

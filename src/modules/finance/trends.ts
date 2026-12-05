@@ -58,6 +58,8 @@ export interface TrendsView {
   hasSavings: boolean;
   /** At least one ING account has a known balance; without it the bank part is left out. */
   bankKnown: boolean;
+  /** ING accounts with no balance yet, for the form that adds one. */
+  missingBalance: { id: string; name: string }[];
   isSample: boolean;
 }
 
@@ -71,7 +73,7 @@ export async function getTrends(now = new Date()): Promise<TrendsView> {
   if (!hasDatabase()) return sample(now);
 
   const [{ data: accounts }, { data: trades }, { data: targets }, { data: snaps }] = await Promise.all([
-    db().from("finance_accounts").select("id,provider,kind,balance,balance_as_of"),
+    db().from("finance_accounts").select("id,provider,kind,name,balance,balance_as_of"),
     db().from("portfolio_trades").select("traded_at,total_eur"),
     db().from("finance_targets").select("monthly_savings").eq("status", "active").order("created_at", { ascending: false }).limit(1),
     db().from("net_worth_daily").select("date,investments").not("investments", "is", null).order("date"),
@@ -80,7 +82,7 @@ export async function getTrends(now = new Date()): Promise<TrendsView> {
   const { data: first } = await db().from("transactions").select("booked_at").order("booked_at").limit(1);
   const firstDate: string | undefined = first?.[0]?.booked_at;
   const empty: TrendsView = {
-    months: [], worth: [], categories: [], target: null, dataUntil: null, latestComplete: null, verdicts: [], hasSavings: false, bankKnown: false, isSample: false,
+    months: [], worth: [], categories: [], target: null, dataUntil: null, latestComplete: null, verdicts: [], hasSavings: false, bankKnown: false, missingBalance: [], isSample: false,
   };
   if (!firstDate) return empty;
 
@@ -129,10 +131,16 @@ export async function getTrends(now = new Date()): Promise<TrendsView> {
 
   // Net worth at each month end (or at the last data date for the newest month).
   const bankAccounts = (accounts ?? []).filter((a) => a.provider === "ing" && a.balance !== null);
+  // The known balance is the end-of-day balance on balance_as_of. Earlier days: take
+  // off what happened after; later days: add what happened since.
   const bankAt = (date: string) =>
     bankAccounts.reduce((sum, a) => {
-      const after = rows.filter((r) => r.date > date && accountOf.get(r.id) === a.id).reduce((s, r) => s + r.amount, 0);
-      return sum + Number(a.balance) - after;
+      const asOf: string = a.balance_as_of ?? dataUntil ?? date;
+      const [lo, hi, sign] = date < asOf ? [date, asOf, -1] : [asOf, date, 1];
+      const moved = rows
+        .filter((r) => r.date > lo && r.date <= hi && accountOf.get(r.id) === a.id)
+        .reduce((s, r) => s + r.amount, 0);
+      return sum + Number(a.balance) + sign * moved;
     }, 0);
   const putInAt = (date: string) => (trades ?? []).filter((t) => t.traded_at <= date).reduce((s, t) => s - Number(t.total_eur ?? 0), 0);
 
@@ -188,6 +196,7 @@ export async function getTrends(now = new Date()): Promise<TrendsView> {
     verdicts: [],
     hasSavings: (accounts ?? []).some((a) => a.kind === "savings"),
     bankKnown: bankAccounts.length > 0,
+    missingBalance: (accounts ?? []).filter((a) => a.provider === "ing" && a.balance === null).map((a) => ({ id: a.id, name: a.name })),
     isSample: false,
   };
   view.verdicts = verdicts(view);
@@ -295,7 +304,7 @@ function sample(now: Date): TrendsView {
     const average = avgOf(before.map((m) => m.byCategory[c] ?? 0));
     return { category: c, latest: latest.byCategory[c], average, diff: latest.byCategory[c] - average, history: months.map((m) => m.byCategory[c] ?? 0) };
   });
-  const view: TrendsView = { months, worth, categories, target: 1500, dataUntil: amsterdamYmd(now), latestComplete: latest.month, verdicts: [], hasSavings: true, bankKnown: true, isSample: true };
+  const view: TrendsView = { months, worth, categories, target: 1500, dataUntil: amsterdamYmd(now), latestComplete: latest.month, verdicts: [], hasSavings: true, bankKnown: true, missingBalance: [{ id: "sample", name: "ING current ··4567" }], isSample: true };
   view.verdicts = verdicts(view);
   return view;
 }

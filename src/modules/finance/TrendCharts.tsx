@@ -22,6 +22,8 @@ function useWidth<T extends HTMLElement>() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // Measure now too: a resize observer may not report until the page is visible.
+    setW(Math.floor(el.getBoundingClientRect().width));
     const ro = new ResizeObserver(([e]) => setW(Math.floor(e.contentRect.width)));
     ro.observe(el);
     return () => ro.disconnect();
