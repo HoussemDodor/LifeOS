@@ -51,8 +51,8 @@ export function DayRibbon({ events, workout, now }: { events: AgendaEvent[]; wor
           const past = it.f <= nowH;
           const tone =
             it.kind === "workout"
-              ? past ? "border-gain/25 bg-gain/10" : "border-gain/60 bg-gain/20"
-              : past ? "border-muted/30 bg-muted/20" : "border-dawn/50 bg-dawn/20";
+              ? past ? "border-gain/45 bg-gain/15" : "border-gain/70 bg-gain/25"
+              : past ? "border-muted/45 bg-muted/25" : "border-dawn/60 bg-dawn/25";
           return (
             <div
               key={it.id}

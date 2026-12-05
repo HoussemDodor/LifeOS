@@ -1,4 +1,4 @@
-import type { Briefing, NetWorthGlance, TaskItem } from "./types";
+import type { Briefing, TaskItem } from "./types";
 
 /** Placeholder content shown until Notion and the 16:30 brief routine are live. */
 
@@ -51,12 +51,3 @@ export function sampleTasks(day: Date): TaskItem[] {
   ];
 }
 
-export function sampleNetWorth(): NetWorthGlance {
-  const history: number[] = [];
-  let v = 48200;
-  for (let i = 0; i < 30; i++) {
-    v += Math.round(Math.sin(i / 3) * 180 + 60);
-    history.push(v);
-  }
-  return { total: history.at(-1)!, change30d: history.at(-1)! - history[0], currency: "EUR", history };
-}

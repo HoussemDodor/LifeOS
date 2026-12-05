@@ -55,7 +55,12 @@ Bigger features: propose a short plan first, build in small deployable steps.
 - Type: Schibsted Grotesk (UI) + Newsreader serif (only for written prose like
   the brief). Sentence case; no all-caps labels; no "→" in buttons.
 - One accent (`dawn`) used sparingly: "now", today's items, primary buttons.
-- Avoid identical card grids; use hairlines (`border-line`) and spacing.
+- Layout is **bento cards** (chosen 2026-12-05): screens put each block in a
+  `<Card>` (`src/components/Card.tsx`) inside a `<Bento>` grid that names its
+  areas for phone (2 columns) and desktop (12 columns). Cards differ in size by
+  importance (`hero` / `base` / `tile`); no drop shadows, no gradient washes.
+  Today is done; other screens move over one by one. Inside a card, rows still
+  use hairlines (`border-line`).
 - Every screen must work at 375px wide. Keyboard focus stays visible.
 - Navigation: modules come from `registry.ts` (desktop sidebar, phone bottom tab
   bar). Pages inside a module are listed in its `sections` and shown as tabs by

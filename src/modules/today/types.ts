@@ -42,9 +42,3 @@ export interface TaskItem {
   url?: string;
 }
 
-export interface NetWorthGlance {
-  total: number;
-  change30d: number;
-  currency: "EUR";
-  history: number[]; // last 30 daily totals
-}

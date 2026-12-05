@@ -1,8 +1,9 @@
-import Link from "next/link";
-import { Mail } from "lucide-react";
+import { Dumbbell, Mail } from "lucide-react";
+import { Bento, Card } from "@/components/Card";
 import { Sparkline } from "@/components/Sparkline";
 import { eur, localHours, longDate, relativeDue, time } from "@/lib/format";
-import { clashesWith, workoutOn } from "@/modules/health/schedule";
+import { clashesWith, weekdayOf, weekPlan, workoutOn, WEEKDAYS } from "@/modules/health/schedule";
+import { getTrends } from "@/modules/finance/trends";
 import { DayRibbon } from "@/modules/today/DayRibbon";
 import { TaskList } from "@/modules/today/TaskList";
 import { getTodayData } from "@/modules/today/data";
@@ -20,10 +21,11 @@ function greeting(now: Date) {
 
 export default async function TodayPage() {
   const now = new Date();
-  const [{ briefing, fromYesterday, tasks, netWorth, isSample }, habitsData] = await Promise.all([
+  const [{ briefing, fromYesterday, tasks, isSample }, habitsData, trends] = await Promise.all([
     getTodayData(now),
-    // Habits are a side panel: if the database is unreachable, Today still loads.
+    // Habits and money are side cards: if the database is unreachable, Today still loads.
     getHabits(now).catch((err) => (console.error(err), null)),
+    getTrends(now).catch((err) => (console.error(err), null)),
   ]);
   const actionEmails = briefing?.emails.filter((e) => e.needsAction) ?? [];
   // Before 16:30 the brief on screen is yesterday's, so today's events are its "tomorrow" list.
@@ -33,6 +35,31 @@ export default async function TodayPage() {
   const tomorrowProse = fromYesterday ? undefined : briefing?.tomorrowProse;
   const workout = workoutOn(now);
   const clashes = clashesWith(workout, events, localHours);
+  const next = nextSession(now);
+  const worth = netWorthGlance(trends);
+
+  const hasTomorrow = !!(tomorrowProse || tomorrowEvents.length);
+  // Card placement. Phone: 2 columns; desktop: 12.
+  const phone = [
+    ["agenda", "agenda"],
+    ["brief", "brief"],
+    worth ? ["worth", "train"] : ["train", "train"],
+    ["tasks", "tasks"],
+    ...(habitsData ? [["habits", "habits"]] : []),
+    ...(hasTomorrow ? [["tomorrow", "tomorrow"]] : []),
+  ];
+  const side = habitsData ? "habits" : "tasks";
+  const glance = worth ? [...Array(3).fill("worth"), ...Array(3).fill("train")] : Array(6).fill("train");
+  const desktop = [
+    Array(12).fill("agenda"),
+    [...Array(8).fill("brief"), ...Array(4).fill("tasks")],
+    [...Array(8).fill("brief"), ...Array(4).fill(side)],
+    hasTomorrow
+      ? [...Array(6).fill("tomorrow"), ...glance]
+      : worth
+        ? [...Array(6).fill("worth"), ...Array(6).fill("train")]
+        : Array(12).fill("train"),
+  ];
 
   return (
     <>
@@ -47,90 +74,57 @@ export default async function TodayPage() {
         </p>
       )}
 
-      <section aria-labelledby="agenda" className="mt-12">
-        <h2 id="agenda" className="sr-only">Agenda</h2>
-        {events.length > 0 || workout ? (
-          <DayRibbon events={events} workout={workout} now={now} />
-        ) : (
-          <p className="text-muted">Nothing on your calendar today, and it’s a rest day.</p>
-        )}
-        {clashes.length > 0 && workout && (
-          <p role="status" className="mt-4 text-sm text-dawn">
-            {clashes.join(" and ")} overlaps your {workout.session.toLowerCase()} session ({workout.start}–{workout.end}).
-          </p>
-        )}
-      </section>
-
-      <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
-        <section aria-labelledby="brief">
-          <h2 id="brief" className="text-sm text-muted">
-            {tomorrowProse ? "Left for today" : "Brief"}
-            {briefing && (
-              <span className="text-faint">
-                {" "}
-                · written {fromYesterday ? "yesterday " : ""}
-                {time(briefing.generatedAt)}
-              </span>
-            )}
-          </h2>
-          {briefing ? (
-            <>
-              <p className="mt-4 max-w-[62ch] font-serif text-[1.35rem] leading-[1.6] text-text/95">{todayProse}</p>
-
-              {actionEmails.length > 0 && (
-                <ul className="mt-8 divide-y divide-line border-y border-line">
-                  {actionEmails.map((e) => (
-                    <li key={e.id} className="flex gap-3 py-3.5">
-                      <Mail className="mt-0.5 size-4 shrink-0 text-dawn" strokeWidth={1.75} aria-hidden="true" />
-                      <div className="min-w-0">
-                        <p className="text-[15px]">
-                          <span className="text-muted">{e.from}</span> {e.subject}
-                        </p>
-                        <p className="mt-0.5 text-sm text-muted">{e.summary}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+      <div className="mt-8">
+        <Bento phone={phone} desktop={desktop}>
+          <Card title="Your day" area="agenda">
+            <div className="mt-5">
+              {events.length > 0 || workout ? (
+                <DayRibbon events={events} workout={workout} now={now} />
+              ) : (
+                <p className="text-muted">Nothing on your calendar today, and it’s a rest day.</p>
               )}
-              {briefing.skippedCount > 0 && !fromYesterday && (
-                <p className="mt-3 text-sm text-faint">
-                  {briefing.skippedCount} newsletters and notifications skipped.
-                </p>
-              )}
-
-              {tomorrowProse && (
-                <section aria-labelledby="tomorrow" className="mt-12">
-                  <h3 id="tomorrow" className="text-sm text-muted">Tomorrow</h3>
-                  <p className="mt-4 max-w-[62ch] font-serif text-[1.2rem] leading-[1.6] text-text/90">{tomorrowProse}</p>
-                  {tomorrowEvents.length > 0 && (
-                    <ul className="mt-6 divide-y divide-line border-y border-line">
-                      {tomorrowEvents.map((e) => (
-                        <li key={e.id} className="flex items-baseline gap-4 py-2.5">
-                          <span className="w-24 shrink-0 tabular-nums text-sm text-muted">
-                            {time(e.start)}–{time(e.end)}
-                          </span>
-                          <span className="min-w-0 text-[15px]">
-                            {e.title}
-                            {e.location && <span className="text-faint"> · {e.location}</span>}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              )}
-            </>
-          ) : (
-            <p className="mt-4 text-muted">Your brief arrives at 16:30: what’s left for today and what’s on tomorrow.</p>
-          )}
-        </section>
-
-        <aside className="space-y-12">
-          <section aria-labelledby="tasks">
-            <div className="flex items-baseline justify-between">
-              <h2 id="tasks" className="text-sm text-muted">Up next in Notion</h2>
-              <span className="text-xs text-faint">{tasks.length} open</span>
             </div>
+            {clashes.length > 0 && workout && (
+              <p role="status" className="mt-4 text-sm text-dawn">
+                {clashes.join(" and ")} overlaps your {workout.session.toLowerCase()} session ({workout.start}–{workout.end}).
+              </p>
+            )}
+          </Card>
+
+          <Card
+            size="hero"
+            area="brief"
+            title={tomorrowProse ? "Left for today" : "Brief"}
+            meta={briefing && <span>written {fromYesterday ? "yesterday " : ""}{time(briefing.generatedAt)}</span>}
+          >
+            {briefing ? (
+              <>
+                <p className="mt-5 max-w-[62ch] font-serif text-[1.3rem] leading-[1.6] text-text/95 sm:text-[1.4rem]">{todayProse}</p>
+                {actionEmails.length > 0 && (
+                  <ul className="mt-8 space-y-2">
+                    {actionEmails.map((e) => (
+                      <li key={e.id} className="flex gap-3 rounded-[14px] bg-ink/50 px-4 py-3">
+                        <Mail className="mt-0.5 size-4 shrink-0 text-dawn" strokeWidth={1.75} aria-hidden="true" />
+                        <div className="min-w-0">
+                          <p className="text-[15px]">
+                            <span className="text-muted">{e.from}</span> {e.subject}
+                          </p>
+                          <p className="mt-0.5 text-sm text-muted">{e.summary}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {briefing.skippedCount > 0 && !fromYesterday && (
+                  <p className="mt-3 text-sm text-faint">{briefing.skippedCount} newsletters and notifications skipped.</p>
+                )}
+              </>
+            ) : (
+              <p className="mt-5 text-muted">Your brief arrives at 16:30: what’s left for today and what’s on tomorrow.</p>
+            )}
+          </Card>
+
+          <Card title="Up next in Notion" meta={`${tasks.length} open`} area="tasks">
             <TaskList
               tasks={tasks.map((t) => {
                 const due = relativeDue(t.due, now);
@@ -143,39 +137,101 @@ export default async function TodayPage() {
                 };
               })}
             />
-          </section>
+          </Card>
 
           {habitsData && (
-            <section aria-labelledby="habits">
-              <div className="flex items-baseline justify-between">
-                <h2 id="habits" className="text-sm text-muted">Habits</h2>
-                {habitsData.habits.length > 0 && (
-                  <Link href="/habits" className="text-xs text-faint hover:text-text">
-                    History
-                  </Link>
-                )}
-              </div>
+            <Card title="Habits" area="habits" href={habitsData.habits.length ? "/habits" : undefined} hrefLabel="History">
               <TodayHabits habits={habitsData.habits} today={habitsData.today} />
-            </section>
+            </Card>
           )}
 
-          {netWorth && (
-            <section aria-labelledby="networth">
-              <h2 id="networth" className="text-sm text-muted">Net worth</h2>
-              <Link href="/finance" className="mt-3 flex items-end justify-between gap-4 rounded-md py-1 hover:opacity-90">
-                <div>
-                  <p className="text-2xl font-semibold tabular-nums tracking-tight">{eur(netWorth.total)}</p>
-                  <p className={`text-sm tabular-nums ${netWorth.change30d >= 0 ? "text-gain" : "text-loss"}`}>
-                    {netWorth.change30d >= 0 ? "+" : "−"}
-                    {eur(Math.abs(netWorth.change30d))} in 30 days
-                  </p>
-                </div>
-                <Sparkline values={netWorth.history} className="h-8 w-28" />
-              </Link>
-            </section>
+          {worth && (
+            <Card size="tile" title={worth.label} area="worth" href="/finance/trends" hrefLabel="Trends">
+              <p className="mt-3 text-xl font-semibold tabular-nums tracking-tight sm:text-2xl">{eur(worth.total)}</p>
+              {worth.change !== null && (
+                <p className={`text-sm tabular-nums ${worth.change >= 0 ? "text-gain" : "text-loss"}`}>
+                  {worth.change >= 0 ? "+" : "−"}
+                  {eur(Math.abs(worth.change))} <span className="text-faint">{worth.since}</span>
+                </p>
+              )}
+              <Sparkline values={worth.history} className="mt-3 h-8 w-full" />
+            </Card>
           )}
-        </aside>
+
+          <Card size="tile" title="Training" area="train" href="/health" hrefLabel="Schedule">
+            {workout ? (
+              <>
+                <Dumbbell className="mt-3 size-4 text-gain" strokeWidth={2} aria-hidden="true" />
+                <p className="mt-1.5 text-lg font-semibold leading-tight tracking-tight sm:text-xl">{workout.session} day</p>
+                <p className="text-sm tabular-nums text-muted">
+                  {workout.start}–{workout.end}
+                </p>
+                <p className="mt-2 text-sm text-faint">{workout.focus}</p>
+              </>
+            ) : (
+              <>
+                <p className="mt-3 text-lg font-semibold tracking-tight sm:text-xl">Rest day</p>
+                {next && (
+                  <p className="text-sm text-muted">
+                    Next: {next.session} on {next.day} at {next.start}
+                  </p>
+                )}
+              </>
+            )}
+          </Card>
+
+          {hasTomorrow && (
+            <Card title="Tomorrow" area="tomorrow">
+              {tomorrowProse && (
+                <p className="mt-4 max-w-[62ch] font-serif text-[1.15rem] leading-[1.6] text-text/90">{tomorrowProse}</p>
+              )}
+              {tomorrowEvents.length > 0 && (
+                <ul className="mt-5 divide-y divide-line border-t border-line">
+                  {tomorrowEvents.map((e) => (
+                    <li key={e.id} className="flex items-baseline gap-4 py-2.5">
+                      <span className="w-24 shrink-0 tabular-nums text-sm text-muted">
+                        {time(e.start)}–{time(e.end)}
+                      </span>
+                      <span className="min-w-0 text-[15px]">
+                        {e.title}
+                        {e.location && <span className="text-faint"> · {e.location}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
+        </Bento>
       </div>
     </>
   );
+}
+
+/** The next training session after today. */
+function nextSession(now: Date) {
+  const plan = weekPlan();
+  const i = WEEKDAYS.indexOf(weekdayOf(now));
+  for (let k = 1; k <= 7; k++) {
+    const p = plan[(i + k) % 7];
+    if (p.workout) {
+      const day = k === 1 ? "tomorrow" : p.day[0].toUpperCase() + p.day.slice(1);
+      return { day, session: p.workout.session.toLowerCase(), start: p.workout.start };
+    }
+  }
+  return null;
+}
+
+/** Net worth for the Today tile, from the same numbers as Finance → Trends. */
+function netWorthGlance(t: Awaited<ReturnType<typeof getTrends>> | null) {
+  if (!t || !t.worth.length) return null;
+  const vals = t.worth.map((w) => w.investments + (t.bankKnown ? w.bank : 0));
+  const prev = t.worth.length >= 2 ? vals.at(-2)! : null;
+  return {
+    label: t.bankKnown ? "Net worth" : "Investments",
+    total: vals.at(-1)!,
+    change: prev === null ? null : vals.at(-1)! - prev,
+    since: "vs last month",
+    history: vals,
+  };
 }

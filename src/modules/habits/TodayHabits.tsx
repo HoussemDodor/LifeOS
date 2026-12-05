@@ -29,7 +29,7 @@ export function TodayHabits({ habits: initial, today }: { habits: HabitView[]; t
           const done = h.done.includes(today);
           return (
             <li key={h.id}>
-              <label className="-mx-2 flex cursor-pointer items-start gap-3 rounded-md px-2 py-1.5 hover:bg-surface">
+              <label className="-mx-2 flex cursor-pointer items-start gap-3 rounded-md px-2 py-1.5 hover:bg-surface-2">
                 <input
                   type="checkbox"
                   className="peer sr-only"
