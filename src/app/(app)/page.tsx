@@ -11,6 +11,8 @@ import { TaskList } from "@/modules/today/TaskList";
 import { getTodayData } from "@/modules/today/data";
 import { getHabits } from "@/modules/habits/data";
 import { TodayHabits } from "@/modules/habits/TodayHabits";
+import { getJournal, isWritten } from "@/modules/goals/data";
+import { JournalForm } from "@/modules/goals/JournalForm";
 
 export const dynamic = "force-dynamic";
 
@@ -23,12 +25,13 @@ function greeting(now: Date) {
 
 export default async function TodayPage() {
   const now = new Date();
-  const [{ briefing, fromYesterday, tasks, isSample }, habitsData, trends, training] = await Promise.all([
+  const [{ briefing, fromYesterday, tasks, isSample }, habitsData, trends, training, journal] = await Promise.all([
     getTodayData(now),
     // Habits and money are side cards: if the database is unreachable, Today still loads.
     getHabits(now).catch((err) => (console.error(err), null)),
     getTrends(now).catch((err) => (console.error(err), null)),
     getTraining(now).catch((err) => (console.error(err), null)),
+    getJournal(now).catch((err) => (console.error(err), null)),
   ]);
   const trained = training?.workouts.find((w) => w.day === training.today);
   const actionEmails = briefing?.emails.filter((e) => e.needsAction) ?? [];
@@ -43,8 +46,18 @@ export default async function TodayPage() {
   const worth = netWorthGlance(trends);
 
   const hasTomorrow = !!(tomorrowProse || tomorrowEvents.length);
+  // The evening entry: from 21:30 until it's written; earlier in the day only to catch up a missed yesterday.
+  const evening = localHours(now) >= 21.5;
+  const journalDay = journal
+    ? evening && !isWritten(journal.open[0])
+      ? journal.open[0].day
+      : !evening && journal.history.length > 0 && !isWritten(journal.open[1])
+        ? journal.open[1].day
+        : null
+    : null;
   // Card placement. Phone: 2 columns; desktop: 12.
   const phone = [
+    ...(journalDay ? [["journal", "journal"]] : []),
     ["agenda", "agenda"],
     ["brief", "brief"],
     worth ? ["worth", "train"] : ["train", "train"],
@@ -55,6 +68,7 @@ export default async function TodayPage() {
   const side = habitsData ? "habits" : "tasks";
   const glance = worth ? [...Array(3).fill("worth"), ...Array(3).fill("train")] : Array(6).fill("train");
   const desktop = [
+    ...(journalDay ? [Array(12).fill("journal")] : []),
     Array(12).fill("agenda"),
     [...Array(8).fill("brief"), ...Array(4).fill("tasks")],
     [...Array(8).fill("brief"), ...Array(4).fill(side)],
@@ -80,6 +94,17 @@ export default async function TodayPage() {
 
       <div className="mt-8">
         <Bento phone={phone} desktop={desktop}>
+          {journal && journalDay && (
+            <Card
+              title={journalDay === journal.today ? "Tonight’s journal" : "Yesterday’s journal is still open"}
+              area="journal"
+              href="/goals/journal"
+              hrefLabel="Journal"
+            >
+              <JournalForm open={journal.open} today={journal.today} startDay={journalDay} />
+            </Card>
+          )}
+
           <Card title="Your day" area="agenda">
             <div className="mt-5">
               {events.length > 0 || workout ? (

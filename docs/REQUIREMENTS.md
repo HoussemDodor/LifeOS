@@ -118,5 +118,5 @@ change my positions and which trades or ETFs to consider.
 
 | # | Requirement | Status |
 |---|---|---|
-| G1 | Goals and journal: yearly/quarterly goals, daily notes, reflections | ⬜ |
+| G1 | Goals and journal: yearly/quarterly goals, daily notes, reflections | 🟡 step 1 live 2026-12-05: Goals tab (one goal per area, 12-week cycles from Mon 4 Jan 2027, lead measures ticked weekly or filled in from Hevy and DEGIRO, weekly execution score with an 85% on-track line, 12-week strip, approve/edit drafts, "When you slip" reset plan) and Journal tab (evening entry: mood, energy, win, what got in the way, a free line; 2 days catch-up; last-two-weeks view); Today shows the entry from 21:30. Next: Apple Health via Shortcuts (steps, weight, calories), iPhone notifications + spiral alarm, Sunday review by the goal coach |
 | M1 | Claude can query LifeOS data (own MCP server, as in Edi Life OS) | ⬜ |
