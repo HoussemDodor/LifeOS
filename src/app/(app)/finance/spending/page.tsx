@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Bento, Card, row, rows } from "@/components/Card";
 import { Markdown } from "@/components/Markdown";
+import { OpenChat } from "@/modules/finance/FinanceChat";
 import { eur } from "@/lib/format";
 import { hasDatabase } from "@/lib/supabase";
 import { NewPromises, RunCheckin, TargetProposal, UndoChange, WaitForReport } from "@/modules/finance/CheckinParts";
@@ -57,10 +58,10 @@ export default async function CheckinPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">Monthly check-in</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Spending</h1>
       <p className="mt-2 max-w-[62ch] text-muted">
-        Your spending coach goes through last month: where the money went, what to cut, and whether you kept your
-        promises.
+        Once a month your spending coach checks in on last month: where the money went, what to cut, and whether you
+        kept your promises.
       </p>
       {!hasDatabase() && (
         <p className="mt-4 inline-block rounded-md border border-line px-2.5 py-1 text-xs text-muted">
@@ -138,7 +139,7 @@ export default async function CheckinPage({ searchParams }: { searchParams: Prom
           )}
 
           {report && (
-            <Card title="The coach" area="brief" href="/finance/coach" hrefLabel="Ask the coach">
+            <Card title="The coach" area="brief" meta={<OpenChat agent="coach" label="Ask the coach" />}>
               <Markdown text={report.briefing} className="mt-4 max-w-[62ch] font-serif text-[1.15rem] leading-[1.65] text-text/90" />
               <p className="mt-6 text-xs text-faint">
                 Written by Claude from your own transactions. LifeOS computes every total; the coach only interprets them.
@@ -229,7 +230,7 @@ export default async function CheckinPage({ searchParams }: { searchParams: Prom
                 {history.map((h) => (
                   <li key={h.id}>
                     <Link
-                      href={`/finance/checkin?id=${h.id}`}
+                      href={`/finance/spending?id=${h.id}`}
                       aria-current={current?.id === h.id ? "page" : undefined}
                       className="-mx-2 flex items-baseline justify-between gap-4 rounded-md px-2 py-2.5 hover:bg-surface-2"
                     >

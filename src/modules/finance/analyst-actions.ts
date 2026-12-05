@@ -15,7 +15,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function startAnalysis(): Promise<Result> {
   if (!(await isSignedIn())) return { ok: false, error: "Sign in again." };
   if (!hasDatabase()) return { ok: false, error: "Sample mode: connect Supabase to run the analyst." };
-  if (!hasAnthropic()) return { ok: false, error: "Add the Anthropic API key first (see Check-in)." };
+  if (!hasAnthropic()) return { ok: false, error: "Add the Anthropic API key first (see Spending)." };
   const usage = await getAiUsageMonth();
   if (usage?.capUsd && usage.costUsd >= usage.capUsd) {
     return { ok: false, error: `This month's AI budget (US$ ${usage.capUsd}) is used up.` };

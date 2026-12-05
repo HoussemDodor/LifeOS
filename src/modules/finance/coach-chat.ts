@@ -69,7 +69,7 @@ Facts and rules:
 - When he mentions something from before, check search_past_chats or checkin_reports.
 
 Limits:
-- You can only read. You can't change his savings target, promises, categories or transactions. If he asks, tell him where: the target and promises on the Monthly check-in page, categories on the Finance page.
+- You can only read. You can't change his savings target, promises, categories or transactions. If he asks, tell him where: the target and promises on the Spending page, categories on the Finance page.
 - Investments are for the portfolio analyst. You can say how much moved to DEGIRO (the Investing category), but no investment advice.
 - Formatting: plain paragraphs, "- " bullets and **bold** only. No tables, no links, no code blocks.`;
 
@@ -266,7 +266,7 @@ const titleFrom = (q: string) => {
 /** Checks before a turn: returns an error message, or null when the chat may run. */
 export async function chatBlocked(): Promise<string | null> {
   if (!hasDatabase()) return "Sample mode: connect Supabase to chat.";
-  if (!process.env.ANTHROPIC_API_KEY) return "Add the Anthropic API key first (see the check-in page).";
+  if (!process.env.ANTHROPIC_API_KEY) return "Add the Anthropic API key first (see the Spending page).";
   const usage = await getAiUsageMonth();
   if (usage?.capUsd && usage.costUsd >= usage.capUsd) {
     return `This month's AI budget (US$ ${usage.capUsd}) is used up. The chat is back on the 1st.`;

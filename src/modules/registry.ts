@@ -39,8 +39,7 @@ export const modules: LifeModule[] = [
     sections: [
       { name: "Overview", href: "/finance" },
       { name: "Trends", href: "/finance/trends" },
-      { name: "Check-in", href: "/finance/checkin" },
-      { name: "Coach", href: "/finance/coach" },
+      { name: "Spending", href: "/finance/spending" },
       { name: "Portfolio", href: "/finance/portfolio" },
       { name: "Analyst", href: "/finance/analyst" },
     ],

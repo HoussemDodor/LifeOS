@@ -1,10 +1,19 @@
 import { SectionTabs } from "@/components/SectionTabs";
+import { hasDatabase } from "@/lib/supabase";
+import { hasAnthropic } from "@/modules/finance/coach";
+import { FinanceChat } from "@/modules/finance/FinanceChat";
 
 export default function FinanceLayout({ children }: { children: React.ReactNode }) {
+  const disabledReason = !hasDatabase()
+    ? "Sample mode: connect Supabase to chat."
+    : !hasAnthropic()
+      ? "Add the Anthropic API key first (see Spending)."
+      : null;
   return (
     <>
       <SectionTabs moduleId="finance" />
       {children}
+      <FinanceChat disabledReason={disabledReason} />
     </>
   );
 }

@@ -11,7 +11,7 @@ import { buildFacts, monthToReview } from "./facts";
 type Result = { ok: true } | { ok: false; error: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const refresh = () => {
-  revalidatePath("/finance/checkin");
+  revalidatePath("/finance/spending");
   revalidatePath("/finance");
 };
 

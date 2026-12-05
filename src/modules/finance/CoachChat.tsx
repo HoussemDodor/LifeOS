@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Markdown } from "@/components/Markdown";
 import { CoachCard } from "./CoachCard";
@@ -9,7 +9,7 @@ import type { ChatEvent, ChatMessageView } from "./coach-chat";
 const AGENTS = {
   coach: {
     name: "Coach",
-    base: "/finance/coach",
+    base: null,
     intro: "Ask anything about your spending. A few to start with:",
     placeholder: "Ask about your spending",
     footer: "Answers come from your own data; a question costs a few cents.",
@@ -35,6 +35,9 @@ const AGENTS = {
   },
 } as const;
 
+export type ChatAgentId = keyof typeof AGENTS;
+export const AGENT_NAMES: Record<ChatAgentId, string> = { coach: AGENTS.coach.name, analyst: AGENTS.analyst.name };
+
 interface Msg extends ChatMessageView {
   pending?: boolean;
 }
@@ -44,11 +47,16 @@ export function CoachChat({
   chatId: initialId,
   initial,
   disabledReason,
+  embedded = false,
+  onChatId,
 }: {
-  agent?: keyof typeof AGENTS;
+  agent?: ChatAgentId;
   chatId: string | null;
   initial: ChatMessageView[];
   disabledReason: string | null;
+  /** Inside the chat bubble: don't touch the page URL or reload the page. */
+  embedded?: boolean;
+  onChatId?: (id: string) => void;
 }) {
   const a = AGENTS[agent];
   const router = useRouter();
@@ -60,6 +68,7 @@ export function CoachChat({
   const [error, setError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLTextAreaElement>(null);
+  const inputId = useId();
 
   useEffect(() => {
     if (messages.length) endRef.current?.scrollIntoView({ block: "nearest" });
@@ -104,7 +113,8 @@ export function CoachChat({
           const e = JSON.parse(line) as ChatEvent;
           if (e.type === "chat" && e.id !== chatId) {
             setChatId(e.id);
-            window.history.replaceState(null, "", `${a.base}?chat=${e.id}`);
+            onChatId?.(e.id);
+            if (!embedded && a.base) window.history.replaceState(null, "", `${a.base}?chat=${e.id}`);
           } else if (e.type === "text") {
             setStatus(null);
             patchLast((m) => ({ ...m, text: m.text + e.text }));
@@ -136,7 +146,7 @@ export function CoachChat({
       return [...ms.slice(0, -1), { ...last, pending: false }];
     });
     if (failed) setInput((v) => v || q);
-    router.refresh(); // updates the chat list
+    if (!embedded) router.refresh(); // updates the chat list
     boxRef.current?.focus();
   }
 
@@ -161,7 +171,7 @@ export function CoachChat({
           </ul>
         </div>
       ) : (
-        <ol className="space-y-8" aria-live="polite" aria-busy={busy}>
+        <ol className={embedded ? "space-y-6" : "space-y-8"} aria-live="polite" aria-busy={busy}>
           {messages.map((m) =>
             m.role === "user" ? (
               <li key={m.id} className="flex justify-end">
@@ -203,18 +213,18 @@ export function CoachChat({
       )}
 
       <form
-        className="mt-8"
+        className={embedded ? "sticky bottom-0 mt-6 bg-surface pb-1 pt-3" : "mt-8"}
         onSubmit={(e) => {
           e.preventDefault();
           void ask(input);
         }}
       >
-        <label htmlFor="ask" className="sr-only">
+        <label htmlFor={inputId} className="sr-only">
           Your question
         </label>
         <div className="flex items-end gap-2 rounded-lg border border-line bg-surface-2 p-2 focus-within:outline-2 focus-within:outline-dawn">
           <textarea
-            id="ask"
+            id={inputId}
             ref={boxRef}
             rows={2}
             maxLength={2000}

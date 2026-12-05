@@ -6,13 +6,13 @@ import { usePathname } from "next/navigation";
 import { modules } from "@/modules/registry";
 
 /**
- * Tabs for the pages inside a module (e.g. Finance: Overview, Check-in, Coach,
+ * Tabs for the pages inside a module (e.g. Finance: Overview, Trends, Spending,
  * Portfolio). Lets you move between them directly instead of going back first.
  */
 export function SectionTabs({ moduleId }: { moduleId: string }) {
   const path = usePathname();
   const sections = modules.find((m) => m.id === moduleId)?.sections ?? [];
-  // The longest matching href wins, so /finance/coach doesn't also light up /finance.
+  // The longest matching href wins, so /finance/trends doesn't also light up /finance.
   const active = sections
     .filter((s) => path === s.href || path.startsWith(`${s.href}/`))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;

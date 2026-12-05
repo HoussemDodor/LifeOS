@@ -45,7 +45,7 @@ export default async function AnalystChatPage({ searchParams }: { searchParams: 
             !hasDatabase()
               ? "Sample mode: connect Supabase to chat."
               : !hasAnthropic()
-                ? "Add the Anthropic API key first (see Check-in)."
+                ? "Add the Anthropic API key first (see Spending)."
                 : null
           }
         />
