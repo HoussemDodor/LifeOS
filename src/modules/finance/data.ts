@@ -1,13 +1,13 @@
 import "server-only";
 import { db, hasDatabase } from "@/lib/supabase";
 
-export type Provider = "ing" | "degiro" | "bitvavo" | "manual";
+export type Provider = "ing" | "degiro" | "manual";
 
 export interface AccountView {
   id: string;
   provider: Provider;
   name: string;
-  kind: "current" | "savings" | "brokerage" | "crypto";
+  kind: "current" | "savings" | "brokerage";
   balance: number | null;
   balanceAsOf: string | null;
   syncedAt: string | null;
@@ -264,12 +264,10 @@ function sample(now: Date): FinanceData {
       acc("a1", "ing", "ING current ··4567", "current", 1976.55, 0),
       acc("a2", "ing", "Oranje spaarrekening", "savings", 10500, 2),
       acc("a3", "degiro", "DEGIRO", "brokerage", null, 1),
-      acc("a4", "bitvavo", "Bitvavo", "crypto", null, 0),
     ],
     holdings: [
       { accountId: "a3", symbol: "IE00BK5BQT80", name: "Vanguard FTSE All-World", quantity: 120, price: 128.4, valueEur: 15408, asOf: day(1) },
       { accountId: "a3", symbol: "NL0010273215", name: "ASML Holding", quantity: 3, price: 690.2, valueEur: 2070.6, asOf: day(1) },
-      { accountId: "a4", symbol: "BTC", name: "Bitcoin", quantity: 0.012, price: 82000, valueEur: 984, asOf: day(0) },
     ],
     transactions,
     month: summarize(today.slice(0, 7), transactions),

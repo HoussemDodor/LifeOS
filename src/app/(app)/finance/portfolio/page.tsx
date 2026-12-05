@@ -14,10 +14,9 @@ const signedPct = (n: number) => `${n >= 0 ? "+" : "−"}${pct(Math.abs(n), 1)}`
 const shortDate = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Amsterdam" }).format(new Date(iso));
 
-const PARTS: { key: "core" | "stocks" | "crypto"; bucket: Bucket; name: string; swatch: string }[] = [
+const PARTS: { key: "core" | "stocks"; bucket: Bucket; name: string; swatch: string }[] = [
   { key: "core", bucket: "core", name: "Core: index funds", swatch: "bg-viz-1" },
   { key: "stocks", bucket: "satellite", name: "Satellite: single stocks", swatch: "bg-viz-2" },
-  { key: "crypto", bucket: "crypto", name: "Satellite: crypto", swatch: "bg-viz-3" },
 ];
 
 export default async function PortfolioPage() {
@@ -28,8 +27,8 @@ export default async function PortfolioPage() {
     <>
       <h1 className="text-3xl font-semibold tracking-tight">Portfolio</h1>
       <p className="mt-2 max-w-[62ch] text-muted">
-        Your investments against your own rules: {pct(POLICY.core)} core, {pct(POLICY.satellite)} satellite, crypto at most{" "}
-        {pct(POLICY.cryptoCap)}. LifeOS only reads; every trade is yours to make.
+        Your investments against your own rules: {pct(POLICY.core)} core index funds, {pct(POLICY.satellite)} satellite
+        single stocks. LifeOS only reads; every trade is yours to make.
       </p>
       {p.isSample && (
         <p className="mt-4 inline-block rounded-md border border-line px-2.5 py-1 text-xs text-muted">
@@ -52,7 +51,6 @@ export default async function PortfolioPage() {
               </Link>
               .
             </li>
-            <li>Optional: add a Bitvavo API key with View permission only, so crypto syncs on its own.</li>
           </ol>
         </section>
       ) : (
@@ -82,7 +80,6 @@ export default async function PortfolioPage() {
             <p className="mt-2 text-xs text-faint">
               {[
                 p.asOf.degiro && `DEGIRO export of ${shortDate(p.asOf.degiro)}`,
-                p.asOf.bitvavo && `Bitvavo ${shortDate(p.asOf.bitvavo)}`,
                 p.cash >= 1 && `plus ${eur(p.cash)} uninvested cash, not counted`,
               ]
                 .filter(Boolean)
@@ -100,12 +97,12 @@ export default async function PortfolioPage() {
             <ul className="mt-6 space-y-3" aria-label="How your portfolio compares with your rules">
               {p.flags.map((f) => (
                 <li key={f.text} className="flex max-w-[62ch] items-start gap-2.5">
-                  {f.kind === "trim" || f.kind === "crypto" ? (
+                  {f.kind === "trim" ? (
                     <CircleAlert className="mt-0.5 size-4 shrink-0 text-dawn" aria-label="Needs attention" />
                   ) : (
                     <span className="mt-2 size-1.5 shrink-0 rounded-full bg-faint" aria-hidden="true" />
                   )}
-                  <p className={f.kind === "trim" || f.kind === "crypto" ? "text-text" : "text-muted"}>{f.text}</p>
+                  <p className={f.kind === "trim" ? "text-text" : "text-muted"}>{f.text}</p>
                 </li>
               ))}
             </ul>
@@ -113,7 +110,6 @@ export default async function PortfolioPage() {
             <dl className="mt-8 divide-y divide-line border-y border-line text-[15px]">
               <Rule label="Core" target={`${pct(POLICY.core)} target`} now={pct(p.shares.core)} />
               <Rule label="Satellite" target={`${pct(POLICY.satellite)} target, trim only above ${pct(POLICY.trimAbove)}`} now={pct(p.shares.satellite)} alert={p.shares.satellite > POLICY.trimAbove} />
-              <Rule label="Crypto" target={`at most ${pct(POLICY.cryptoCap)} of everything`} now={pct(p.shares.crypto, 1)} alert={p.shares.crypto > POLICY.cryptoCap} />
             </dl>
           </section>
 
@@ -138,8 +134,8 @@ export default async function PortfolioPage() {
   );
 }
 
-/** Tall segmented bar: one whole, split into core, single stocks and crypto. */
-function SplitBar({ parts, total }: { parts: { core: number; stocks: number; crypto: number }; total: number }) {
+/** Tall segmented bar: one whole, split into core and single stocks. */
+function SplitBar({ parts, total }: { parts: { core: number; stocks: number }; total: number }) {
   const blocks = PARTS.map((p) => ({ ...p, value: parts[p.key], share: total ? parts[p.key] / total : 0 })).filter((b) => b.value > 0);
   const label = blocks.map((b) => `${b.name} ${pct(b.share)} (${eur(b.value)})`).join(", ");
   return (
@@ -216,7 +212,7 @@ function HoldingGroup({ title, swatch, rows }: { title: string; swatch: string; 
                 {h.guessed && " · LifeOS’s guess"}
               </p>
             </div>
-            {h.movable && h.bucket !== "crypto" && <BucketToggle symbol={h.symbol} name={h.name} bucket={h.bucket} />}
+            <BucketToggle symbol={h.symbol} name={h.name} bucket={h.bucket} />
             <div className="ml-auto w-28 shrink-0 text-right" title={h.putIn !== null ? `Put in ${eur(h.putIn)}, gain ${signed(h.gain!)}` : undefined}>
               <p className="tabular-nums">{eur(h.valueEur)}</p>
               <p className="text-xs tabular-nums text-faint">

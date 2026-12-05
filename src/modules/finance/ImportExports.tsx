@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { importExports, reapplyRules, refreshBitvavo, type ImportResult } from "./actions";
+import { importExports, reapplyRules, type ImportResult } from "./actions";
 
 /** The monthly upload: ING and DEGIRO exports in one go; each file is recognised automatically. */
 export function ImportExports({ first }: { first: boolean }) {
@@ -51,26 +51,6 @@ export function ImportExports({ first }: { first: boolean }) {
       <p role="status" className={`min-h-5 text-sm ${result?.ok === false ? "text-loss" : "text-muted"}`}>
         {result?.message}
       </p>
-    </form>
-  );
-}
-
-export function RefreshBitvavo() {
-  const [result, action, pending] = useActionState<ImportResult | null, FormData>(() => refreshBitvavo(), null);
-  return (
-    <form action={action} className="inline">
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded text-sm text-muted underline-offset-4 hover:text-text hover:underline disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-dawn"
-      >
-        {pending ? "Refreshing…" : "Refresh"}
-      </button>
-      {result && (
-        <span role="status" className={`ml-2 text-sm ${result.ok ? "text-faint" : "text-loss"}`}>
-          {result.message}
-        </span>
-      )}
     </form>
   );
 }

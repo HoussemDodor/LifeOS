@@ -18,7 +18,7 @@
 | Look | **Dark, calm, minimal** (Linear/Raycast feel), built with the frontend-design skill |
 | Language | **English** UI and briefings |
 | Modules | v1: **Today (home)**, **Inbox & Agenda**, **Finance**. Later: **Health & habits**, **Goals & journal**, **Subscriptions & bills** (recurring costs detected from ING transactions) |
-| Crypto | **Bitvavo**, through a read-only API key |
+| Crypto | ~~**Bitvavo**, through a read-only API key~~ Dropped 2026-12-05: no longer invests in crypto |
 | Mail scope | Last 24h of the **Inbox only**. Newsletters, promotions and notifications are counted but never turned into to-dos. |
 | Health sources | **Hevy** (workouts; has an official API with Hevy Pro) and **Apple Health** (no web API; an iOS app such as Health Auto Export pushes the data to a LifeOS webhook) |
 

@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { eur } from "@/lib/format";
-import { hasDatabase } from "@/lib/supabase";
-import { hasBitvavo, syncBitvavo } from "@/modules/finance/bitvavo";
 import { getFinance, type AccountView, type HoldingView } from "@/modules/finance/data";
-import { ImportExports, ReapplyRules, RefreshBitvavo } from "@/modules/finance/ImportExports";
+import { ImportExports, ReapplyRules } from "@/modules/finance/ImportExports";
 import { TransactionList } from "@/modules/finance/TransactionList";
 
 export const dynamic = "force-dynamic";
@@ -11,44 +9,20 @@ export const dynamic = "force-dynamic";
 const cents = (n: number) => eur(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const shortDate = (ymd: string) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${ymd.slice(0, 10)}T00:00:00Z`));
-const timeAgo = (iso: string) => {
-  const mins = Math.round((Date.now() - Date.parse(iso)) / 60_000);
-  if (mins < 60) return `${Math.max(1, mins)} min ago`;
-  if (mins < 48 * 60) return `${Math.round(mins / 60)} h ago`;
-  return shortDate(iso);
-};
 const daysSince = (ymd: string) => Math.floor((Date.now() - Date.parse(`${ymd.slice(0, 10)}T00:00:00Z`)) / 86_400_000);
 const monthName = (ym: string) =>
   new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${ym}-01T00:00:00Z`));
 
-/** Bitvavo refreshes itself when the page opens and the last sync is over 6 hours old. */
-async function freshenBitvavo(accounts: AccountView[]) {
-  if (!hasDatabase() || !hasBitvavo()) return false;
-  const bv = accounts.find((a) => a.provider === "bitvavo");
-  if (bv?.syncedAt && Date.now() - Date.parse(bv.syncedAt) < 6 * 3_600_000) return false;
-  try {
-    await syncBitvavo();
-    return true;
-  } catch (err) {
-    console.error("Bitvavo auto-sync:", err);
-    return false;
-  }
-}
-
 export default async function FinancePage() {
-  let data = await getFinance();
-  if (await freshenBitvavo(data.accounts)) data = await getFinance();
-  const { accounts, holdings, transactions, month, isSample } = data;
+  const { accounts, holdings, transactions, month, isSample } = await getFinance();
 
   const bank = accounts.filter((a) => a.provider === "ing");
   const degiro = accounts.find((a) => a.provider === "degiro");
-  const bitvavo = accounts.find((a) => a.provider === "bitvavo");
   const sum = (as: AccountView[]) => as.reduce((s, a) => s + (a.balance ?? 0), 0);
   const holdingsOf = (a?: AccountView) => (a ? holdings.filter((h) => h.accountId === a.id) : []);
   const invested = holdingsOf(degiro).reduce((s, h) => s + h.valueEur, 0);
-  const crypto = holdingsOf(bitvavo).reduce((s, h) => s + h.valueEur, 0);
   const bankTotal = sum(bank);
-  const total = bankTotal + invested + crypto;
+  const total = bankTotal + invested;
   const ingLatest = bank.map((a) => a.latestTxn).filter(Boolean).sort().at(-1) ?? null;
   const hasAnything = accounts.length > 0;
 
@@ -56,7 +30,7 @@ export default async function FinancePage() {
     <>
       <h1 className="text-3xl font-semibold tracking-tight">Finance</h1>
       <p className="mt-2 max-w-[62ch] text-muted">
-        Everything you own, from your monthly exports and Bitvavo. LifeOS only reads: it can never move money or trade.
+        Everything you own, from your monthly ING and DEGIRO exports. LifeOS only reads: it can never move money or trade.
       </p>
       {isSample && (
         <p className="mt-4 inline-block rounded-md border border-line px-2.5 py-1 text-xs text-muted">
@@ -66,7 +40,7 @@ export default async function FinancePage() {
 
       <section aria-labelledby="sources" className="mt-10">
         <h2 id="sources" className="sr-only">Your data</h2>
-        <ul className="grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-3">
+        <ul className="grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2">
           <Source
             name="ING"
             status={ingLatest ? `Up to ${shortDate(ingLatest)}` : "No export yet"}
@@ -76,12 +50,6 @@ export default async function FinancePage() {
             name="DEGIRO"
             status={degiro?.balanceAsOf ? `Portfolio of ${shortDate(degiro.balanceAsOf)}` : "No export yet"}
             stale={!degiro?.balanceAsOf || daysSince(degiro.balanceAsOf) > 35}
-          />
-          <Source
-            name="Bitvavo"
-            status={bitvavo?.syncedAt ? `Live · ${timeAgo(bitvavo.syncedAt)}` : hasBitvavo() ? "Connecting…" : "Not connected"}
-            stale={!bitvavo?.syncedAt}
-            action={hasBitvavo() ? <RefreshBitvavo /> : undefined}
           />
         </ul>
       </section>
@@ -94,7 +62,6 @@ export default async function FinancePage() {
           <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-sm">
             <Part label="Bank" value={bankTotal} />
             {degiro && <Part label="Investments" value={invested} />}
-            {bitvavo && <Part label="Crypto" value={crypto} />}
           </dl>
         </section>
       )}
@@ -152,13 +119,12 @@ export default async function FinancePage() {
         </div>
       )}
 
-      {(holdingsOf(degiro).length > 0 || holdingsOf(bitvavo).length > 0) && (
+      {holdingsOf(degiro).length > 0 && (
         <section aria-labelledby="holdings" className="mt-16">
           <h2 id="holdings" className="text-sm text-muted">Investments</h2>
-          <Holdings title="DEGIRO" rows={holdingsOf(degiro)} total={invested + crypto} />
-          <Holdings title="Bitvavo" rows={holdingsOf(bitvavo)} total={invested + crypto} />
+          <Holdings title="DEGIRO" rows={holdingsOf(degiro)} total={invested} />
           <p className="mt-3 text-xs text-faint">
-            Share of all investments (DEGIRO + Bitvavo).{" "}
+            Share of all investments.{" "}
             <Link href="/finance/portfolio" className="text-dawn underline-offset-4 hover:underline">
               See them against your rules
             </Link>
@@ -190,14 +156,13 @@ export default async function FinancePage() {
   );
 }
 
-function Source({ name, status, stale, action }: { name: string; status: string; stale: boolean; action?: React.ReactNode }) {
+function Source({ name, status, stale }: { name: string; status: string; stale: boolean }) {
   return (
     <li className="flex items-baseline justify-between gap-3 bg-ink px-4 py-3">
       <div className="min-w-0">
         <p className="text-[15px]">{name}</p>
         <p className={`text-xs ${stale ? "text-dawn" : "text-faint"}`}>{status}</p>
       </div>
-      {action}
     </li>
   );
 }

@@ -10,17 +10,16 @@ import { getPortfolio, POLICY } from "./portfolio";
 export interface AnalystFacts {
   today: string;
   degiro_export_date: string | null;
-  bitvavo_connected: boolean;
-  policy: { core_pct: number; satellite_pct: number; crypto_cap_pct: number; trim_satellite_above_pct: number };
+  policy: { core_pct: number; satellite_pct: number; trim_satellite_above_pct: number };
   totals: { worth_eur: number; put_in_eur: number | null; gain_eur: number | null; gain_pct: number | null; trading_costs_eur: number | null; uninvested_cash_eur: number };
-  split_pct: { core: number; satellite: number; crypto: number };
+  split_pct: { core: number; satellite: number };
   /** The same euros on the same days in an all-world fund (his benchmark), computed by LifeOS. */
   benchmark: { fund: string; value_eur: number; gain_eur: number; gain_pct: number; price_date: string; you_minus_benchmark_eur: number } | null;
   rule_checks: string[];
   holdings: {
     isin: string;
     name: string;
-    group: "core" | "satellite" | "crypto";
+    group: "core" | "satellite";
     value_eur: number;
     share_of_portfolio_pct: number;
     put_in_eur: number | null;
@@ -60,11 +59,9 @@ export async function buildAnalystFacts(month: string): Promise<AnalystFacts> {
   return {
     today: amsterdamYmd(new Date()),
     degiro_export_date: p.asOf.degiro?.slice(0, 10) ?? null,
-    bitvavo_connected: Boolean(p.asOf.bitvavo),
     policy: {
       core_pct: POLICY.core * 100,
       satellite_pct: POLICY.satellite * 100,
-      crypto_cap_pct: POLICY.cryptoCap * 100,
       trim_satellite_above_pct: POLICY.trimAbove * 100,
     },
     totals: {
@@ -75,7 +72,7 @@ export async function buildAnalystFacts(month: string): Promise<AnalystFacts> {
       trading_costs_eur: p.result ? r2(p.result.fees) : null,
       uninvested_cash_eur: r2(p.cash),
     },
-    split_pct: { core: r1(p.shares.core * 100), satellite: r1(p.shares.satellite * 100), crypto: r1(p.shares.crypto * 100) },
+    split_pct: { core: r1(p.shares.core * 100), satellite: r1(p.shares.satellite * 100) },
     benchmark:
       p.benchmark && p.result
         ? {

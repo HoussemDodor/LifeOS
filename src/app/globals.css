@@ -15,7 +15,7 @@
   /* Chart series (validated categorical slots 1–3 for this dark surface). Marks only, never text. */
   --viz-1: #3987e5;      /* core */
   --viz-2: #d95926;      /* single stocks */
-  --viz-3: #199e70;      /* crypto */
+  --viz-3: #199e70;      /* spare chart colour */
   color-scheme: dark;
 }
 

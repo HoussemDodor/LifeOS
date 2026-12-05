@@ -40,13 +40,13 @@ Last updated: 2026-11-28
 |---|---|---|
 | F1 | ING current and savings accounts and transactions | 🟡 current account live via CSV upload (used for the October check-in); the savings account export hasn't been uploaded yet. Live sync via Enable Banking possible later |
 | F2 | DEGIRO portfolio | ✅ live: Portfolio + Transactions CSV in the same upload as ING; real export loaded 2026-11-27 |
-| F3 | Bitvavo crypto | 🟡 built: read-only sync, refreshes when Finance opens; needs your View-only API key (push-secrets) |
+| F3 | ~~Bitvavo crypto~~ | ❌ dropped 2026-12-05: Houssem no longer invests in crypto; Bitvavo sync and crypto rules removed |
 | F4 | Net worth over time, spending by category, savings | ⬜ |
 | F5 | Subscriptions and recurring costs detected from transactions | 🟡 partly: the coach finds recurring costs (`recurring_costs`), price changes and stopped paybacks; the Subscriptions module itself isn't built |
 | F6 | **Monthly portfolio review**, see below and [finance-agents.md](finance-agents.md) | ✅ the portfolio analyst (F9): Analyst tab, monthly with the check-in |
 | F7 | Monthly check-in: upload, see data freshness, press one button that runs both agents; reports saved per month | ✅ live at /finance/checkin: one button runs the spending coach and the portfolio analyst; reports saved per month |
 | F8 | **Spending coach** agent: blunt Gen Z briefing, proposes a savings target, Tikkie netting, category fixes, tracks 1–3 promises per month, chat with memory ([spec](finance-agents.md)) | ✅ report live (target proposal, promises + scoring, category fixes with undo); chat live at /finance/coach (read-only tools over your data, saved chats, memory of check-ins and earlier chats, stops at the monthly AI cap) |
-| F9 | **Portfolio analyst** agent: core–satellite 75/25, crypto max 5%, trim advice only above 50% satellite, web-sourced stock checks, chat with memory ([spec](finance-agents.md)) | ✅ 4a + 4b live: Portfolio tab (split vs 75/25, crypto cap, trim line, put in vs worth, fees) and Analyst tab (monthly review: web research per stock with dated sources, fund facts and overlap, core make-up to approve; runs with the check-in or on its own); 4c live: Portfolio compares your result with the same euros on the same days in Vanguard FTSE All-World (prices from Yahoo Finance's public data; left out if unavailable), and the analyst gets it too; step 5 live: Analyst → Ask the analyst, a read-only chat with memory over your portfolio and reports, web search with checked source links |
+| F9 | **Portfolio analyst** agent: core–satellite 75/25 (satellite = single stocks; crypto rule dropped 2026-12-05), trim advice only above 50% satellite, web-sourced stock checks, chat with memory ([spec](finance-agents.md)) | ✅ 4a + 4b live: Portfolio tab (split vs 75/25, crypto cap, trim line, put in vs worth, fees) and Analyst tab (monthly review: web research per stock with dated sources, fund facts and overlap, core make-up to approve; runs with the check-in or on its own); 4c live: Portfolio compares your result with the same euros on the same days in Vanguard FTSE All-World (prices from Yahoo Finance's public data; left out if unavailable), and the analyst gets it too; step 5 live: Analyst → Ask the analyst, a read-only chat with memory over your portfolio and reports, web search with checked source links |
 
 ### F6: Monthly portfolio review
 
@@ -73,7 +73,7 @@ change my positions and which trades or ETFs to consider.
   - ETFs from my allowed list that fit a gap, with cost and index facts
   - Box 3 (Dutch wealth tax) reminder around the January 1 reference date
 - **Guardrails:**
-  - LifeOS **never places trades**. Every trade is done by me in DEGIRO, Bitvavo or ING.
+  - LifeOS **never places trades**. Every trade is done by me in DEGIRO or ING.
   - The report is analysis against my own rules, not licensed financial advice. Big
     decisions can go to a licensed adviser.
   - Price and fund data comes from a named source with a date on every report.

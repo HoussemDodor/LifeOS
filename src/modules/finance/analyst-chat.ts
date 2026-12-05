@@ -48,7 +48,6 @@ async function portfolioOverview() {
     split_pct: {
       core: Math.round(p.shares.core * 1000) / 10,
       satellite: Math.round(p.shares.satellite * 1000) / 10,
-      crypto: Math.round(p.shares.crypto * 1000) / 10,
     },
     rule_checks: p.flags.map((f) => f.text),
     all_world_benchmark: p.benchmark
@@ -210,7 +209,7 @@ async function buildMemory(): Promise<string> {
   const lines = [`Today is ${amsterdamYmd(new Date())} (Amsterdam).`];
   if (p.total > 0) {
     lines.push(
-      `Portfolio: worth ${eur(p.total)}${p.result ? `, put in ${eur(p.result.putIn)}` : ""}; core ${Math.round(p.shares.core * 100)}%, satellite ${Math.round(p.shares.satellite * 100)}%, crypto ${Math.round(p.shares.crypto * 100)}%. DEGIRO data of ${p.asOf.degiro?.slice(0, 10) ?? "unknown"}; Bitvavo ${p.asOf.bitvavo ? "connected" : "not connected"}.`,
+      `Portfolio: worth ${eur(p.total)}${p.result ? `, put in ${eur(p.result.putIn)}` : ""}; core ${Math.round(p.shares.core * 100)}%, satellite ${Math.round(p.shares.satellite * 100)}%. DEGIRO data of ${p.asOf.degiro?.slice(0, 10) ?? "unknown"}.`,
     );
     if (p.benchmark) lines.push(`Same euros in ${p.benchmark.name} would be worth ${eur(p.benchmark.value)} (prices of ${p.benchmark.priceDate}).`);
   } else lines.push("No investments in LifeOS yet.");

@@ -1,5 +1,4 @@
 import "server-only";
-import { eur } from "@/lib/format";
 import { db, hasDatabase } from "@/lib/supabase";
 import { compareWithBenchmark, type BenchmarkResult } from "./benchmark";
 import { getFinance, type HoldingView } from "./data";
@@ -10,12 +9,11 @@ import { getFinance, type HoldingView } from "./data";
  */
 export const POLICY = {
   core: 0.75, // broad, boring index funds
-  satellite: 0.25, // single stocks + crypto
-  cryptoCap: 0.05, // of the whole portfolio, inside the satellite
+  satellite: 0.25, // single stocks (Houssem stopped investing in crypto, 2026-12)
   trimAbove: 0.5, // only then recommend trimming the satellite back toward 25%
 } as const;
 
-export type Bucket = "core" | "satellite" | "crypto";
+export type Bucket = "core" | "satellite";
 
 export interface PortfolioHolding {
   symbol: string;
@@ -24,7 +22,6 @@ export interface PortfolioHolding {
   share: number; // of the invested total
   bucket: Bucket;
   guessed: boolean; // LifeOS's first guess, not moved by hand
-  movable: boolean; // DEGIRO holdings can move between core and satellite
   putIn: number | null; // net money put in (buys minus sells, fees included), from the DEGIRO transactions
   gain: number | null; // value now minus putIn
 }
@@ -32,16 +29,16 @@ export interface PortfolioHolding {
 export interface PortfolioView {
   isSample: boolean;
   total: number;
-  cash: number; // uninvested cash at DEGIRO and Bitvavo, not part of the split
-  asOf: { degiro: string | null; bitvavo: string | null };
-  parts: { core: number; stocks: number; crypto: number }; // € amounts
-  shares: { core: number; satellite: number; crypto: number }; // of total
+  cash: number; // uninvested cash at DEGIRO, not part of the split
+  asOf: { degiro: string | null };
+  parts: { core: number; stocks: number }; // € amounts
+  shares: { core: number; satellite: number }; // of total
   holdings: PortfolioHolding[];
   /** Totals over holdings with known trades. */
   result: { putIn: number; worth: number; gain: number; fees: number; trades: number; since: string | null } | null;
   /** The same euros, on the same days, in an all-world fund. Null when prices are unavailable. */
   benchmark: BenchmarkResult | null;
-  flags: { kind: "trim" | "crypto" | "drift" | "ok"; text: string }[];
+  flags: { kind: "trim" | "drift" | "ok"; text: string }[];
 }
 
 /**
@@ -58,7 +55,6 @@ export function guessBucket(name: string): "core" | "satellite" {
 export async function getPortfolio(): Promise<PortfolioView> {
   const { accounts, holdings, isSample } = await getFinance();
   const degiro = accounts.find((a) => a.provider === "degiro");
-  const bitvavo = accounts.find((a) => a.provider === "bitvavo");
   const overrides = new Map<string, "core" | "satellite">();
   if (hasDatabase()) {
     const { data } = await db().from("portfolio_buckets").select("symbol,bucket");
@@ -90,7 +86,7 @@ export async function getPortfolio(): Promise<PortfolioView> {
     since = "2025-06-02";
   }
 
-  const mine = holdings.filter((h) => h.accountId === degiro?.id || h.accountId === bitvavo?.id);
+  const mine = holdings.filter((h) => h.accountId === degiro?.id);
   const isCash = (h: HoldingView) => h.symbol === "CASH";
   const cash = mine.filter(isCash).reduce((s, h) => s + h.valueEur, 0);
   const invested = mine.filter((h) => !isCash(h) && h.valueEur > 0);
@@ -98,16 +94,14 @@ export async function getPortfolio(): Promise<PortfolioView> {
 
   const rows: PortfolioHolding[] = invested
     .map((h) => {
-      const crypto = h.accountId === bitvavo?.id;
       const manual = overrides.get(h.symbol);
       return {
         symbol: h.symbol,
         name: h.name,
         valueEur: h.valueEur,
         share: total ? h.valueEur / total : 0,
-        bucket: (crypto ? "crypto" : (manual ?? guessBucket(h.name))) as Bucket,
-        guessed: !crypto && !manual,
-        movable: !crypto,
+        bucket: manual ?? guessBucket(h.name),
+        guessed: !manual,
         putIn: byIsin.has(h.symbol) ? Math.round(byIsin.get(h.symbol)! * 100) / 100 : null,
         gain: byIsin.has(h.symbol) ? Math.round((h.valueEur - byIsin.get(h.symbol)!) * 100) / 100 : null,
       };
@@ -137,10 +131,8 @@ export async function getPortfolio(): Promise<PortfolioView> {
       );
 
   const sum = (b: Bucket) => rows.filter((r) => r.bucket === b).reduce((s, r) => s + r.valueEur, 0);
-  const parts = { core: sum("core"), stocks: sum("satellite"), crypto: sum("crypto") };
-  const shares = total
-    ? { core: parts.core / total, satellite: (parts.stocks + parts.crypto) / total, crypto: parts.crypto / total }
-    : { core: 0, satellite: 0, crypto: 0 };
+  const parts = { core: sum("core"), stocks: sum("satellite") };
+  const shares = total ? { core: parts.core / total, satellite: parts.stocks / total } : { core: 0, satellite: 0 };
 
   const pct = (n: number) => `${Math.round(n * 100)}%`;
   const flags: PortfolioView["flags"] = [];
@@ -149,13 +141,6 @@ export async function getPortfolio(): Promise<PortfolioView> {
       flags.push({
         kind: "trim",
         text: `Satellite is ${pct(shares.satellite)} of your portfolio, above your 50% line. Your rule says: trim back toward 25%.`,
-      });
-    }
-    if (shares.crypto > POLICY.cryptoCap) {
-      const over = parts.crypto - POLICY.cryptoCap * total;
-      flags.push({
-        kind: "crypto",
-        text: `Crypto is ${(shares.crypto * 100).toLocaleString("nl-NL", { maximumFractionDigits: 1 })}% of your portfolio, above your 5% cap by about ${eur(over)}.`,
       });
     }
     if (shares.satellite <= POLICY.trimAbove) {
@@ -178,7 +163,7 @@ export async function getPortfolio(): Promise<PortfolioView> {
     isSample,
     total,
     cash,
-    asOf: { degiro: latest(degiro?.id), bitvavo: latest(bitvavo?.id) },
+    asOf: { degiro: latest(degiro?.id) },
     parts,
     shares,
     holdings: rows,

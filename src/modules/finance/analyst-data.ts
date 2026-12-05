@@ -61,7 +61,7 @@ function sample(): AnalystPageData {
   const report: AnalystReport = {
     headline: "Core is healthy, ASML is the one position to watch",
     briefing:
-      "## The verdict\n- Worth **€ 18.463**, up **€ 1.319 (8,2%)** on what you put in.\n- Split is **83/17**: more core than your 75/25, which is fine. Your rule only asks for action when the satellite passes 50%.\n- Crypto is **5,3%**, just over your 5% cap.\n\n## Core\nOne fund, Vanguard FTSE All-World, at a TER of **0,22%**. That's exactly the broad, boring core your rules ask for.\n\n## Satellite\n- **ASML** is down **6,3%** since your buys. The business case holds, but orders are lumpy and China export rules are a real risk. Hold, don't add yet.\n- **Bitcoin** is slightly over the cap. Don't buy more until it's back under 5%.\n\n## New money\nYour next euros go to the core until the split is back toward 75/25.",
+      "## The verdict\n- Worth **€ 18.463**, up **€ 1.319 (8,2%)** on what you put in.\n- Split is **88/12**: more core than your 75/25, which is fine. Your rule only asks for action when the satellite passes 50%.\n\n## Core\nOne fund, Vanguard FTSE All-World, at a TER of **0,22%**. That's exactly the broad, boring core your rules ask for.\n\n## Satellite\n- **ASML** is down **6,3%** since your buys. The business case holds, but orders are lumpy and China export rules are a real risk. Hold, don't add yet.\n\n## New money\nYour next euros go to the core until the split is back toward 75/25.",
     core: {
       assessment: "Broad, global and cheap: 3.700+ companies across developed and emerging markets at 0,22% a year.",
       overlap: [{ stock: "ASML Holding", fund: "Vanguard FTSE All-World", weight_pct: 0.4 }],
@@ -75,8 +75,8 @@ function sample(): AnalystPageData {
     positions: [
       { isin: "NL0010273215", verdict: "hold", one_liner: "Case intact, but orders are lumpy and China rules are a real risk.", size_note: "11,2% of your portfolio: a normal satellite size." },
     ],
-    new_money: "Put the next € 500–1.000 into the All-World fund until core is back near 75%. No new crypto while it's above 5%.",
-    watch: ["ASML Q4 results on 28 January", "Crypto back under 5% of the portfolio"],
+    new_money: "Put the next € 500–1.000 into the All-World fund until core is back near 75%.",
+    watch: ["ASML Q4 results on 28 January"],
     research: {
       funds: [
         {
@@ -130,10 +130,9 @@ function sample(): AnalystPageData {
       facts: {
         today: now.slice(0, 10),
         degiro_export_date: now.slice(0, 10),
-        bitvavo_connected: true,
-        policy: { core_pct: 75, satellite_pct: 25, crypto_cap_pct: 5, trim_satellite_above_pct: 50 },
+        policy: { core_pct: 75, satellite_pct: 25, trim_satellite_above_pct: 50 },
         totals: { worth_eur: 18463, put_in_eur: 16160, gain_eur: 1319, gain_pct: 8.2, trading_costs_eur: 21, uninvested_cash_eur: 0 },
-        split_pct: { core: 83.5, satellite: 16.5, crypto: 5.3 },
+        split_pct: { core: 88.2, satellite: 11.8 },
         benchmark: null,
         rule_checks: [],
         holdings: [

@@ -1,5 +1,8 @@
 # Finance: monthly check-in, spending coach and portfolio analyst
 
+> **2026-12-05:** Houssem stopped investing in crypto. Bitvavo and the crypto cap
+> were removed from LifeOS; mentions of them below are history.
+
 Agreed with Houssem on 2026-11-27 (interview round "grill me"). This is the
 definition of done for requirements F2–F3 and F6–F9.
 
@@ -53,8 +56,7 @@ pots in scope.
 | Part | Share | What's in it | Analyst's role |
 |---|---|---|---|
 | Core | 75% | Broad, boring index funds. Composition: the analyst proposes one in the first check-in from current holdings; Houssem approves | Mix vs target, costs (TER, DEGIRO fees), overlap between ETFs, currency exposure. No stock opinions |
-| Satellite | 25% | Individual stocks + crypto | **Full opinions**: per position a critical thesis check (earnings, valuation, news, position size), hold/add/trim views |
-| Crypto cap | max **5% of total** | Bitvavo, inside the satellite | Flag when above 5% |
+| Satellite | 25% | Individual stocks | **Full opinions**: per position a critical thesis check (earnings, valuation, news, position size), hold/add/trim views |
 
 - **Drift:** let winners run. Only report drift, *except* when the satellite
   goes **above 50%** of the portfolio: then recommend trimming back toward 25%.

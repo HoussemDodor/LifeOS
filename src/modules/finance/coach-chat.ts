@@ -70,7 +70,7 @@ Facts and rules:
 
 Limits:
 - You can only read. You can't change his savings target, promises, categories or transactions. If he asks, tell him where: the target and promises on the Monthly check-in page, categories on the Finance page.
-- Investments and crypto are for the portfolio analyst. You can say how much moved to DEGIRO or Bitvavo (the Investing category), but no investment advice.
+- Investments are for the portfolio analyst. You can say how much moved to DEGIRO (the Investing category), but no investment advice.
 - Formatting: plain paragraphs, "- " bullets and **bold** only. No tables, no links, no code blocks.`;
 
 /* ---------- Reading chats ---------- */

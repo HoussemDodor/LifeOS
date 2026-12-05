@@ -4,7 +4,6 @@ import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { isSignedIn } from "@/lib/require-session";
 import { db, hasDatabase } from "@/lib/supabase";
-import { ensureAccount, hasBitvavo, syncBitvavo } from "./bitvavo";
 import { degiroKind, DegiroFormatError, parsePortfolio, parseTrades, type DegiroHolding, type DegiroTrade } from "./degiro-csv";
 import { CATEGORIES, categorize, IngFormatError, parseIngCsv, type IngRow } from "./ing-csv";
 import { addDaysYmd, loadMatchTxns, runPaybackMatching } from "./matching";
@@ -237,20 +236,17 @@ async function saveDegiro(portfolio: DegiroHolding[] | null, trades: DegiroTrade
   return `DEGIRO: ${parts.join(", ")}.`;
 }
 
-/** Fetch Bitvavo balances now (read-only key). */
-export async function refreshBitvavo(): Promise<ImportResult> {
-  if (!(await isSignedIn())) return { ok: false, message: "Sign in again." };
-  if (!hasDatabase() || !hasBitvavo()) {
-    return { ok: false, message: "Bitvavo isn’t connected yet: add the read-only API key first." };
-  }
-  try {
-    const total = await syncBitvavo();
-    revalidatePath("/finance");
-    return { ok: true, message: `Bitvavo updated: ${eurText(total)}.` };
-  } catch (err) {
-    console.error("refreshBitvavo:", err);
-    return { ok: false, message: "Bitvavo didn’t answer. Check that the key still exists and has only View permission." };
-  }
+/** The single DEGIRO account row, created on first use. */
+async function ensureAccount(provider: "degiro", name: string, kind: "brokerage") {
+  const { data } = await db().from("finance_accounts").select("id").eq("provider", provider).eq("external_id", provider).maybeSingle();
+  if (data) return data.id as string;
+  const { data: created, error } = await db()
+    .from("finance_accounts")
+    .insert({ provider, external_id: provider, name, kind })
+    .select("id")
+    .single();
+  if (error) throw new Error(`create ${provider} account: ${error.message}`);
+  return created.id as string;
 }
 
 /* ---------- Fixing categories and Tikkie links by hand -------------------- */
