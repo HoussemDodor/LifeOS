@@ -56,6 +56,8 @@ export interface TrendsView {
   verdicts: Verdict[];
   /** An ING savings account has been uploaded. */
   hasSavings: boolean;
+  /** At least one ING account has a known balance; without it the bank part is left out. */
+  bankKnown: boolean;
   isSample: boolean;
 }
 
@@ -78,7 +80,7 @@ export async function getTrends(now = new Date()): Promise<TrendsView> {
   const { data: first } = await db().from("transactions").select("booked_at").order("booked_at").limit(1);
   const firstDate: string | undefined = first?.[0]?.booked_at;
   const empty: TrendsView = {
-    months: [], worth: [], categories: [], target: null, dataUntil: null, latestComplete: null, verdicts: [], hasSavings: false, isSample: false,
+    months: [], worth: [], categories: [], target: null, dataUntil: null, latestComplete: null, verdicts: [], hasSavings: false, bankKnown: false, isSample: false,
   };
   if (!firstDate) return empty;
 
@@ -185,6 +187,7 @@ export async function getTrends(now = new Date()): Promise<TrendsView> {
     latestComplete: latest?.month ?? null,
     verdicts: [],
     hasSavings: (accounts ?? []).some((a) => a.kind === "savings"),
+    bankKnown: bankAccounts.length > 0,
     isSample: false,
   };
   view.verdicts = verdicts(view);
@@ -198,7 +201,7 @@ const monthLong = (ym: string) =>
 const avgOf = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0);
 
 /** Short, opinionated lines from fixed rules. Most important first, at most four. */
-export function verdicts(v: Pick<TrendsView, "months" | "worth" | "categories" | "target" | "latestComplete">): Verdict[] {
+export function verdicts(v: Pick<TrendsView, "months" | "worth" | "categories" | "target" | "latestComplete" | "bankKnown">): Verdict[] {
   const out: Verdict[] = [];
   const done = v.months.filter((m) => m.complete);
   if (!done.length) return out;
@@ -252,7 +255,7 @@ export function verdicts(v: Pick<TrendsView, "months" | "worth" | "categories" |
   }
 
   // 4. Net worth since the first point.
-  if (v.worth.length >= 2 && out.length < 4) {
+  if (v.bankKnown && v.worth.length >= 2 && out.length < 4) {
     const a = v.worth[0];
     const b = v.worth.at(-1)!;
     const d = b.bank + b.investments - (a.bank + a.investments);
@@ -292,7 +295,7 @@ function sample(now: Date): TrendsView {
     const average = avgOf(before.map((m) => m.byCategory[c] ?? 0));
     return { category: c, latest: latest.byCategory[c], average, diff: latest.byCategory[c] - average, history: months.map((m) => m.byCategory[c] ?? 0) };
   });
-  const view: TrendsView = { months, worth, categories, target: 1500, dataUntil: amsterdamYmd(now), latestComplete: latest.month, verdicts: [], hasSavings: true, isSample: true };
+  const view: TrendsView = { months, worth, categories, target: 1500, dataUntil: amsterdamYmd(now), latestComplete: latest.month, verdicts: [], hasSavings: true, bankKnown: true, isSample: true };
   view.verdicts = verdicts(view);
   return view;
 }

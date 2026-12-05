@@ -57,7 +57,7 @@ export default async function TrendsPage() {
 
       {now && (
         <section aria-labelledby="worth" className="mt-14">
-          <h2 id="worth" className="text-sm text-muted">Net worth</h2>
+          <h2 id="worth" className="text-sm text-muted">{v.bankKnown ? "Net worth" : "Investments"}</h2>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <p className="text-4xl font-semibold tabular-nums tracking-tight">{eur(nowTotal)}</p>
             {v.worth.length > 1 && (
@@ -66,7 +66,13 @@ export default async function TrendsPage() {
               </p>
             )}
           </div>
-          <WorthChart points={v.worth} />
+          <WorthChart points={v.worth} showBank={v.bankKnown} />
+          {!v.bankKnown && (
+            <p className="mt-3 max-w-[62ch] text-sm text-dawn">
+              Your bank balance is missing: your ING exports don’t include the “balance after transaction” column, so
+              this shows your investments only.
+            </p>
+          )}
           <p className="mt-3 max-w-[62ch] text-xs text-faint">
             Bank is your ING balance at each month end. DEGIRO only gives today’s value, so past months count your
             investments at the money you put in. Every new DEGIRO upload adds a real value.

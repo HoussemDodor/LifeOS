@@ -76,7 +76,7 @@ export interface WorthPointProps {
 }
 
 /** Net worth as two stacked areas: investments at the bottom, bank on top. */
-export function WorthChart({ points }: { points: WorthPointProps[] }) {
+export function WorthChart({ points, showBank = true }: { points: WorthPointProps[]; showBank?: boolean }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const height = 240;
@@ -138,9 +138,9 @@ export function WorthChart({ points }: { points: WorthPointProps[] }) {
             ),
           )}
           <path d={area((p) => p.investments, () => 0)} fill="var(--viz-1)" fillOpacity={0.35} />
-          <path d={area((p) => p.investments + p.bank, (p) => p.investments)} fill="var(--viz-3)" fillOpacity={0.3} />
+          {showBank && <path d={area((p) => p.investments + p.bank, (p) => p.investments)} fill="var(--viz-3)" fillOpacity={0.3} />}
           <path d={line((p) => p.investments)} fill="none" stroke="var(--viz-1)" strokeWidth={2} strokeLinejoin="round" />
-          <path d={line((p) => p.investments + p.bank)} fill="none" stroke="var(--viz-3)" strokeWidth={2} strokeLinejoin="round" />
+          {showBank && <path d={line((p) => p.investments + p.bank)} fill="none" stroke="var(--viz-3)" strokeWidth={2} strokeLinejoin="round" />}
           {points.map((p) =>
             p.basis === "real" ? (
               <circle key={p.date} cx={x(p.date)} cy={y(p.investments)} r={4} fill="var(--viz-1)" stroke="var(--ink)" strokeWidth={2} />
@@ -149,7 +149,7 @@ export function WorthChart({ points }: { points: WorthPointProps[] }) {
           {h && (
             <g aria-hidden="true">
               <line x1={x(h.date)} x2={x(h.date)} y1={PAD.top} y2={PAD.top + innerH} stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />
-              <circle cx={x(h.date)} cy={y(h.investments + h.bank)} r={4.5} fill="var(--viz-3)" stroke="var(--ink)" strokeWidth={2} />
+              {showBank && <circle cx={x(h.date)} cy={y(h.investments + h.bank)} r={4.5} fill="var(--viz-3)" stroke="var(--ink)" strokeWidth={2} />}
               <circle cx={x(h.date)} cy={y(h.investments)} r={4.5} fill="var(--viz-1)" stroke="var(--ink)" strokeWidth={2} />
             </g>
           )}
@@ -168,17 +168,21 @@ export function WorthChart({ points }: { points: WorthPointProps[] }) {
       {h && hover !== null && (
         <Tooltip x={x(h.date)} width={width}>
           <p className="mb-1 text-faint">{dayMonth(h.date)}</p>
-          <Row swatch="var(--viz-3)" label="Bank" value={eur(h.bank)} />
+          {showBank && <Row swatch="var(--viz-3)" label="Bank" value={eur(h.bank)} />}
           <Row swatch="var(--viz-1)" label={h.basis === "real" ? "Investments" : "Invested (put in)"} value={eur(h.investments)} />
-          <div className="mt-1 border-t border-line pt-1">
-            <Row label="Net worth" value={eur(h.bank + h.investments)} strong />
-          </div>
+          {showBank && (
+            <div className="mt-1 border-t border-line pt-1">
+              <Row label="Net worth" value={eur(h.bank + h.investments)} strong />
+            </div>
+          )}
         </Tooltip>
       )}
       <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
-        <li className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-viz-3" aria-hidden="true" /> Bank
-        </li>
+        {showBank && (
+          <li className="flex items-center gap-1.5">
+            <span className="size-2.5 rounded-sm bg-viz-3" aria-hidden="true" /> Bank
+          </li>
+        )}
         <li className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-sm bg-viz-1" aria-hidden="true" /> Investments
         </li>
