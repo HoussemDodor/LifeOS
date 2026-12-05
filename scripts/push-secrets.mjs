@@ -12,6 +12,8 @@ const ALL = [
   "NOTION_TOKEN",
   "RESEND_API_KEY",
   "ANTHROPIC_API_KEY",
+  "HEVY_API_KEY",
+  "HEVY_WEBHOOK_SECRET",
 ];
 const SECRETS = process.argv.length > 2 ? process.argv.slice(2).filter((n) => ALL.includes(n)) : ALL;
 const env = Object.fromEntries(

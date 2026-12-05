@@ -28,3 +28,18 @@ export function localHours(iso: string | Date): number {
   const m = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
   return h + m / 60;
 }
+
+/** Weight in Dutch notation: 12.340 kg. */
+export const kg = (n: number) => `${new Intl.NumberFormat("nl-NL", { maximumFractionDigits: 1 }).format(n)} kg`;
+
+/** Length of a workout, e.g. "1 h 12 min" or "48 min". */
+export function duration(startIso: string, endIso: string | null): string | null {
+  if (!endIso) return null;
+  const mins = Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60_000);
+  if (!(mins > 0)) return null;
+  return mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`;
+}
+
+/** "Tue 2 Dec" for a YYYY-MM-DD day. */
+export const shortDay = (ymd: string) =>
+  new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${ymd}T00:00:00Z`));

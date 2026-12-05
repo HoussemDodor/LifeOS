@@ -1,7 +1,9 @@
-import { Dumbbell, Mail } from "lucide-react";
+import { Check, Dumbbell, Mail } from "lucide-react";
 import { Bento, Card } from "@/components/Card";
 import { Sparkline } from "@/components/Sparkline";
-import { eur, localHours, longDate, relativeDue, time } from "@/lib/format";
+import { duration, eur, kg, localHours, longDate, relativeDue, time } from "@/lib/format";
+import { getTraining } from "@/modules/health/data";
+import { HevySync } from "@/modules/health/HevySync";
 import { clashesWith, weekdayOf, weekPlan, workoutOn, WEEKDAYS } from "@/modules/health/schedule";
 import { getTrends } from "@/modules/finance/trends";
 import { DayRibbon } from "@/modules/today/DayRibbon";
@@ -21,12 +23,14 @@ function greeting(now: Date) {
 
 export default async function TodayPage() {
   const now = new Date();
-  const [{ briefing, fromYesterday, tasks, isSample }, habitsData, trends] = await Promise.all([
+  const [{ briefing, fromYesterday, tasks, isSample }, habitsData, trends, training] = await Promise.all([
     getTodayData(now),
     // Habits and money are side cards: if the database is unreachable, Today still loads.
     getHabits(now).catch((err) => (console.error(err), null)),
     getTrends(now).catch((err) => (console.error(err), null)),
+    getTraining(now).catch((err) => (console.error(err), null)),
   ]);
+  const trained = training?.workouts.find((w) => w.day === training.today);
   const actionEmails = briefing?.emails.filter((e) => e.needsAction) ?? [];
   // Before 16:30 the brief on screen is yesterday's, so today's events are its "tomorrow" list.
   const events = (fromYesterday ? briefing?.tomorrowEvents : briefing?.events) ?? [];
@@ -159,7 +163,18 @@ export default async function TodayPage() {
           )}
 
           <Card size="tile" title="Training" area="train" href="/health" hrefLabel="Schedule">
-            {workout ? (
+            {trained ? (
+              <>
+                <Check className="mt-3 size-4 text-gain" strokeWidth={2.5} aria-hidden="true" />
+                <p className="mt-1.5 text-lg font-semibold leading-tight tracking-tight sm:text-xl">Done</p>
+                <p className="text-sm text-muted">{trained.title}</p>
+                <p className="mt-2 text-sm tabular-nums text-faint">
+                  {[duration(trained.start_time, trained.end_time), trained.volume_kg > 0 ? kg(trained.volume_kg) : null]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </>
+            ) : workout ? (
               <>
                 <Dumbbell className="mt-3 size-4 text-gain" strokeWidth={2} aria-hidden="true" />
                 <p className="mt-1.5 text-lg font-semibold leading-tight tracking-tight sm:text-xl">{workout.session} day</p>
@@ -204,6 +219,7 @@ export default async function TodayPage() {
           )}
         </Bento>
       </div>
+      {training?.connected && !training.isSample && <HevySync />}
     </>
   );
 }

@@ -45,7 +45,7 @@ export const modules: LifeModule[] = [
       { name: "Analyst", href: "/finance/analyst" },
     ],
   },
-  { id: "health", name: "Health & training", short: "Health", href: "/health", icon: HeartPulse, status: "live", description: "Gym schedule; Hevy and Apple Health later" },
+  { id: "health", name: "Health & training", short: "Health", href: "/health", icon: HeartPulse, status: "live", description: "Gym schedule and Hevy workouts; Apple Health later" },
   { id: "habits", name: "Habits", short: "Habits", href: "/habits", icon: Flame, status: "live", description: "Daily habits and streaks" },
   { id: "goals", name: "Goals & journal", short: "Goals", href: "/goals", icon: Target, status: "planned", description: "Goals, daily notes and reflections" },
   { id: "bills", name: "Subscriptions", short: "Bills", href: "/bills", icon: Receipt, status: "planned", description: "Recurring costs found in your transactions" },

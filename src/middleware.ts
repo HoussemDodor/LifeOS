@@ -3,7 +3,9 @@ import { devBypassEnabled, SESSION_COOKIE, verifySessionToken } from "@/lib/sess
 
 const PUBLIC = ["/login", "/api/auth/"];
 // Home-screen app files: iOS fetches these without the session cookie. Exact paths only.
-const PUBLIC_EXACT = ["/manifest.webmanifest", "/apple-icon", "/app-icon/192", "/app-icon/512", "/app-icon/maskable-512"];
+const PUBLIC_EXACT = ["/manifest.webmanifest", "/apple-icon", "/app-icon/192", "/app-icon/512", "/app-icon/maskable-512",
+  // Hevy's webhook: no session cookie, so the route checks HEVY_WEBHOOK_SECRET itself.
+  "/api/hevy/webhook"];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

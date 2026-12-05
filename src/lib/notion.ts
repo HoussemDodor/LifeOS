@@ -37,8 +37,13 @@ type Page = { id: string; url: string; parent?: { type: string; data_source_id?:
 type QueryResult = { results: Page[] };
 type Block = { type: string; code?: { rich_text: { plain_text: string }[]; language: string } };
 
-export function queryDataSource(id: string, body: object) {
-  return notion<QueryResult>(`/data_sources/${id}/query`, { method: "POST", body: JSON.stringify(body) });
+/** `fresh`: skip the 5-minute cache (for reads that decide a write). */
+export function queryDataSource(id: string, body: object, { fresh = false } = {}) {
+  return notion<QueryResult>(`/data_sources/${id}/query`, {
+    method: "POST",
+    body: JSON.stringify(body),
+    ...(fresh ? { cache: "no-store" as const } : {}),
+  });
 }
 
 export function getDataSource(id: string) {
