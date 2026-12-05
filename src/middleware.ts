@@ -7,7 +7,11 @@ const PUBLIC_EXACT = ["/manifest.webmanifest", "/apple-icon", "/app-icon/192", "
   // Hevy's webhook: no session cookie, so the route checks HEVY_WEBHOOK_SECRET itself.
   "/api/hevy/webhook",
   // The Apple Health Shortcut: no session cookie, so the route checks its own LifeOS token.
-  "/api/health/ingest"];
+  "/api/health/ingest",
+  // Supabase pg_cron (reminders, spiral alarm): checks its own cron token.
+  "/api/cron/notify",
+  // The service worker script for push notifications (static, no data).
+  "/sw.js"];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

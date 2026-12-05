@@ -3,6 +3,7 @@ import { eur, kg } from "@/lib/format";
 import { CYCLE_WEEKS } from "@/modules/goals/cycles";
 import { getGoalsPage } from "@/modules/goals/data";
 import { GoalActions, MeasureRow } from "@/modules/goals/GoalParts";
+import { NotificationsCard } from "@/modules/goals/NotificationsCard";
 import { AREAS, ON_TRACK, type GoalView, type WeekScore } from "@/modules/goals/types";
 
 export const dynamic = "force-dynamic";
@@ -21,8 +22,8 @@ export default async function GoalsPage() {
   const ids = goals.map((_, i) => `goal${i + 1}`);
   const pairs: [string, number][][] = [];
   for (let i = 0; i < ids.length; i += 2) pairs.push([[ids[i], 6], [ids[i + 1] ?? ids[i], 6]]);
-  const phone = rows(row(["cycle", 2]), ...ids.map((id) => row([id, 2])), row(["slip", 2]));
-  const desktop = rows(row(["cycle", 12]), ...pairs.map((p) => row(...p)), row(["slip", 12]));
+  const phone = rows(row(["cycle", 2]), ...ids.map((id) => row([id, 2])), row(["slip", 2]), row(["notify", 2]));
+  const desktop = rows(row(["cycle", 12]), ...pairs.map((p) => row(...p)), row(["slip", 12]), row(["notify", 12]));
 
   return (
     <>
@@ -60,7 +61,7 @@ export default async function GoalsPage() {
                   </p>
                   {drafts > 0 && (
                     <p className="mt-3 text-sm text-dawn">
-                      {drafts === 1 ? "1 goal is" : `${drafts} goals are`} still a draft. Approve to start counting it.
+                      {drafts === 1 ? "1 goal is" : `${drafts} goals are`} still a draft. Approve to start counting {drafts === 1 ? "it" : "them"}.
                     </p>
                   )}
                 </div>
@@ -100,6 +101,10 @@ export default async function GoalsPage() {
                   </li>
                 ))}
               </ol>
+            </Card>
+
+            <Card title="Notifications" area="notify">
+              <NotificationsCard />
             </Card>
           </Bento>
         </div>

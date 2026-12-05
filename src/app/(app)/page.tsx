@@ -13,6 +13,8 @@ import { getHabits } from "@/modules/habits/data";
 import { TodayHabits } from "@/modules/habits/TodayHabits";
 import { getJournal, isWritten } from "@/modules/goals/data";
 import { JournalForm } from "@/modules/goals/JournalForm";
+import { alarmToday, SIGNAL_TEXT } from "@/modules/goals/spiral";
+import { amsterdamYmd } from "@/modules/habits/streak";
 
 export const dynamic = "force-dynamic";
 
@@ -25,13 +27,14 @@ function greeting(now: Date) {
 
 export default async function TodayPage() {
   const now = new Date();
-  const [{ briefing, fromYesterday, tasks, isSample }, habitsData, trends, training, journal] = await Promise.all([
+  const [{ briefing, fromYesterday, tasks, isSample }, habitsData, trends, training, journal, alarm] = await Promise.all([
     getTodayData(now),
     // Habits and money are side cards: if the database is unreachable, Today still loads.
     getHabits(now).catch((err) => (console.error(err), null)),
     getTrends(now).catch((err) => (console.error(err), null)),
     getTraining(now).catch((err) => (console.error(err), null)),
     getJournal(now).catch((err) => (console.error(err), null)),
+    alarmToday(amsterdamYmd(now)).catch(() => null),
   ]);
   const trained = training?.workouts.find((w) => w.day === training.today);
   const actionEmails = briefing?.emails.filter((e) => e.needsAction) ?? [];
@@ -57,6 +60,7 @@ export default async function TodayPage() {
     : null;
   // Card placement. Phone: 2 columns; desktop: 12.
   const phone = [
+    ...(alarm ? [["reset", "reset"]] : []),
     ...(journalDay ? [["journal", "journal"]] : []),
     ["agenda", "agenda"],
     ["brief", "brief"],
@@ -68,6 +72,7 @@ export default async function TodayPage() {
   const side = habitsData ? "habits" : "tasks";
   const glance = worth ? [...Array(3).fill("worth"), ...Array(3).fill("train")] : Array(6).fill("train");
   const desktop = [
+    ...(alarm ? [Array(12).fill("reset")] : []),
     ...(journalDay ? [Array(12).fill("journal")] : []),
     Array(12).fill("agenda"),
     [...Array(8).fill("brief"), ...Array(4).fill("tasks")],
@@ -94,6 +99,23 @@ export default async function TodayPage() {
 
       <div className="mt-8">
         <Bento phone={phone} desktop={desktop}>
+          {alarm && (
+            <Card title="Small reset today" area="reset" href="/goals" hrefLabel="Goals">
+              <p className="mt-3 max-w-[62ch] text-muted">
+                {alarm.length ? `LifeOS noticed ${alarm.map((s) => SIGNAL_TEXT[s]).join(", ")}. ` : ""}
+                No clean restart needed. Just these, each under ten minutes:
+              </p>
+              <ol className="mt-4 grid gap-2 sm:grid-cols-2">
+                {["Shower, then walk outside for ten minutes", "Log your next meal, whatever it is", "Reply to one message, or text a friend", "Pick a time for your next training"].map((t, i) => (
+                  <li key={t} className="flex gap-3 rounded-[14px] bg-ink/50 px-4 py-3 text-[15px]">
+                    <span className="tabular-nums text-faint">{i + 1}</span>
+                    {t}
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          )}
+
           {journal && journalDay && (
             <Card
               title={journalDay === journal.today ? "Tonight’s journal" : "Yesterday’s journal is still open"}
