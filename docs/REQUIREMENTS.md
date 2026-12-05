@@ -87,7 +87,7 @@ change my positions and which trades or ETFs to consider.
 |---|---|---|
 | H1 | Fixed gym schedule built into my routines (below) | ✅ Today ribbon + clash warning, Health & training screen, morning brief (schedule in `src/modules/health/schedule.json`) |
 | H2 | Hevy workouts synced (Hevy API, needs Hevy Pro) | 🟡 built 2026-12-05: sync to Supabase (on open, "Sync now", Hevy webhook), Health shows done/missed per day, sessions this week, weeks-on-plan streak, recent workouts; Today's Training tile shows "Done"; a logged workout ticks that day's Notion "Train …" task. Waiting on Houssem's API key + webhook setup |
-| H3 | Apple Health (sleep, steps) via Health Auto Export → LifeOS webhook | ⬜ |
+| H3 | Apple Health (steps, weight, calories) via the free iPhone **Shortcuts** app → `/api/health/ingest` (was: Health Auto Export; changed 2026-12-06 to avoid a paid app) | 🟡 built 2026-12-06: token made on Health (only a hash stored), Shortcut steps on the same card, Body & food card (7-day weight average, steps this week, weekly calorie budget = daily target × days logged); goals' steps and calorie measures fill in by themselves, the health goal shows the weekly weight average. Waiting on Houssem to build the Shortcut. Sleep not included |
 | H4 | Habit streaks | 🟡 live: Habits screen (tick last 7 days, current/best streak, 12-week history) + Today block, Supabase `habits`/`habit_checks`; confirm by adding your habits |
 
 ### H1: Gym schedule

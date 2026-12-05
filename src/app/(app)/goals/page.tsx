@@ -1,5 +1,5 @@
 import { Bento, Card, row, rows } from "@/components/Card";
-import { eur } from "@/lib/format";
+import { eur, kg } from "@/lib/format";
 import { CYCLE_WEEKS } from "@/modules/goals/cycles";
 import { getGoalsPage } from "@/modules/goals/data";
 import { GoalActions, MeasureRow } from "@/modules/goals/GoalParts";
@@ -145,7 +145,7 @@ function WeekStrip({ weeks }: { weeks: WeekScore[] }) {
 function GoalCard({ goal: g, area, cycleLabel }: { goal: GoalView; area: string; cycleLabel: string }) {
   const draft = g.status === "draft";
   const p = g.progress;
-  const share = p && g.targetValue && Number.isFinite(p.current) ? Math.min(1, Math.max(0, p.current / g.targetValue)) : null;
+  const share = p && g.targetUnit === "eur" && g.targetValue && Number.isFinite(p.current) ? Math.min(1, Math.max(0, p.current / g.targetValue)) : null;
   return (
     <Card
       title={AREAS[g.area]}
@@ -180,7 +180,16 @@ function GoalCard({ goal: g, area, cycleLabel }: { goal: GoalView; area: string;
           )}
         </div>
       )}
-      {share === null && p?.note && <p className="mt-4 text-xs text-faint">{p.note}</p>}
+      {g.targetUnit === "kg" && p && Number.isFinite(p.current) && (
+        <div className="mt-5">
+          <p className="text-sm">
+            <span className="text-2xl font-semibold tabular-nums tracking-tight">{kg(Math.round(p.current * 10) / 10)}</span>{" "}
+            <span className="text-faint">7-day average, goal {kg(g.targetValue!)}</span>
+          </p>
+          {p.note && <p className="mt-1 text-sm tabular-nums text-muted">{p.note}</p>}
+        </div>
+      )}
+      {share === null && p?.note && !Number.isFinite(p.current) && <p className="mt-4 text-xs text-faint">{p.note}</p>}
 
       {g.cycleTarget && (
         <p className="mt-5 rounded-[14px] bg-ink/50 px-4 py-3 text-[15px]">

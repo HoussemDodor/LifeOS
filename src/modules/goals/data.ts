@@ -1,6 +1,8 @@
 import "server-only";
 import { db, hasDatabase } from "@/lib/supabase";
 import { addDays, amsterdamYmd } from "@/modules/habits/streak";
+import { getHealthDays } from "@/modules/health/apple";
+import { caloriesWeek, stepsWeek, weightTrend, type BodyDay } from "@/modules/health/body";
 import { getTraining } from "@/modules/health/data";
 import { plannedPerWeek, sessionsIn, type Logged } from "@/modules/health/training";
 import { cycleMondays, cycleOf, measureCycleFor, mondayOf, monthStart, type CycleInfo } from "./cycles";
@@ -19,10 +21,13 @@ export interface GoalsPage {
 }
 
 const applies = (m: MeasureRow, cycle: number) => m.from_cycle <= cycle && (m.to_cycle === null || m.to_cycle >= cycle);
+const num = (n: number) => n.toLocaleString("nl-NL");
 const shortDate = (ymd: string) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${ymd}T00:00:00Z`));
 
 interface Facts {
+  today: string;
+  health: BodyDay[];
   checks: Set<string>; // `${measureId}|${period}`
   workouts: Logged[];
   invested: Map<string, number>; // month start → euros bought
@@ -32,7 +37,7 @@ interface Facts {
 
 async function loadFacts(sinceMonday: string): Promise<{ goals: GoalRow[]; measures: MeasureRow[]; targets: Map<string, string>; facts: Facts }> {
   const sb = db();
-  const [goals, measures, targets, checks, trades, accounts, training] = await Promise.all([
+  const [goals, measures, targets, checks, trades, accounts, training, health] = await Promise.all([
     sb.from("goals").select("id,area,title,why,evidence,due,status,target_value,target_unit,sort").in("status", ["draft", "active"]).order("sort"),
     sb.from("goal_measures").select("id,goal_id,name,cadence,source,amount,from_cycle,to_cycle,sort").is("archived_at", null).order("sort"),
     sb.from("goal_cycle_targets").select("goal_id,cycle,target"),
@@ -40,6 +45,7 @@ async function loadFacts(sinceMonday: string): Promise<{ goals: GoalRow[]; measu
     sb.from("portfolio_trades").select("traded_at,quantity,total_eur").gte("traded_at", monthStart(addDays(sinceMonday, -31))),
     sb.from("finance_accounts").select("kind,balance,balance_as_of,provider,synced_at"),
     getTraining().catch(() => null),
+    getHealthDays(addDays(sinceMonday, -14)).catch((err) => (console.error(err), null)),
   ]);
   for (const r of [goals, measures, targets, checks]) if (r.error) throw new Error(`goals: ${r.error.message}`);
 
@@ -56,6 +62,8 @@ async function loadFacts(sinceMonday: string): Promise<{ goals: GoalRow[]; measu
     measures: (measures.data ?? []).map((m) => ({ ...m, amount: m.amount === null ? null : Number(m.amount) })) as MeasureRow[],
     targets: new Map((targets.data ?? []).map((t) => [`${t.goal_id}|${t.cycle}`, t.target])),
     facts: {
+      today: amsterdamYmd(new Date()),
+      health: health?.days ?? [],
       checks: new Set((checks.data ?? []).map((c) => `${c.measure_id}|${c.period}`)),
       workouts: training?.workouts ?? [],
       invested,
@@ -68,6 +76,17 @@ async function loadFacts(sinceMonday: string): Promise<{ goals: GoalRow[]; measu
           }
         : null,
     },
+  };
+}
+
+function weightProgress(health: BodyDay[], today: string): GoalView["progress"] {
+  const w = weightTrend(health, today);
+  if (w.average === null) return { current: NaN, asOf: null, note: "Your weight comes in once Apple Health is connected." };
+  const kg1 = (n: number) => n.toLocaleString("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return {
+    current: w.average,
+    asOf: w.latest?.day ?? null,
+    note: w.change === null ? null : `${w.change <= 0 ? "−" : "+"}${kg1(Math.abs(w.change))} kg vs the week before`,
   };
 }
 
@@ -93,9 +112,24 @@ function measureState(m: MeasureRow, day: string, f: Facts): Omit<MeasureView, "
         detail: got > 0 ? `${eur(got)} of ${eur(amount)} so far` : `fills in from your DEGIRO upload${f.degiroAsOf ? ` (last ${shortDate(f.degiroAsOf)})` : ""}, or tick it`,
       };
     }
-    case "calories":
-    case "steps":
-      return { period, done: ticked, auto: false, tickable: true, detail: "tick it yourself until Apple Health is connected" };
+    case "calories": {
+      const c = caloriesWeek(f.health, period, f.today, m.amount);
+      if (!c.logged) return { period, done: ticked, auto: false, tickable: true, detail: "fills in from MyFitnessPal via Apple Health, or tick it" };
+      if (c.budget === null) return { period, done: ticked, auto: false, tickable: true, detail: "set your daily calorie target on Health" };
+      return {
+        period,
+        done: c.within,
+        auto: true,
+        tickable: false,
+        detail: `${num(c.eaten)} of ${num(c.budget)} kcal over ${c.logged} logged ${c.logged === 1 ? "day" : "days"}${c.logged < c.counted - 1 ? `, ${c.counted - c.logged} not logged` : ""}`,
+      };
+    }
+    case "steps": {
+      const s = stepsWeek(f.health, period, f.today);
+      const goal = m.amount ?? 7000;
+      if (s.average === null) return { period, done: ticked, auto: false, tickable: true, detail: "fills in from Apple Health, or tick it" };
+      return { period, done: s.average >= goal, auto: true, tickable: false, detail: `${num(Math.round(s.average))} a day on average` };
+    }
     default:
       return { period, done: ticked, auto: false, tickable: true, detail: null };
   }
@@ -127,6 +161,8 @@ export async function getGoalsPage(now = new Date()): Promise<GoalsPage> {
         measures: SAMPLE_MEASURES,
         targets: new Map(SAMPLE_GOALS.map((g) => [`${g.id}|1`, g.sampleTarget])),
         facts: {
+          today,
+          health: (await getHealthDays(addDays(thisMonday, -14))).days,
           checks: SAMPLE_CHECKS(thisMonday, monthStart(today)),
           workouts: (await getTraining(now).catch(() => null))?.workouts ?? [],
           invested: new Map<string, number>(),
@@ -156,7 +192,7 @@ export async function getGoalsPage(now = new Date()): Promise<GoalsPage> {
             note: facts.money.hasSavings ? null : "Your ING savings account isn’t in LifeOS yet, so this is low.",
           }
         : g.target_unit === "kg"
-          ? { current: NaN, asOf: null, note: "Your weight comes in once Apple Health is connected." }
+          ? weightProgress(facts.health, today)
           : null,
     measures: measures
       .filter((m) => m.goal_id === g.id && applies(m, measureCycle))

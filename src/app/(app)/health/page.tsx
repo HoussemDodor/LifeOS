@@ -5,6 +5,10 @@ import { amsterdamYmd } from "@/modules/habits/streak";
 import { getTraining } from "@/modules/health/data";
 import type { WorkoutRow } from "@/modules/health/hevy";
 import { HevySync } from "@/modules/health/HevySync";
+import { getCalorieTarget, getHealthDays } from "@/modules/health/apple";
+import { AppleHealthSetup, CalorieTarget } from "@/modules/health/AppleHealthSetup";
+import { caloriesWeek, stepsWeek, weightTrend } from "@/modules/health/body";
+import { addDays } from "@/modules/habits/streak";
 import { weekdayOf, weekPlan } from "@/modules/health/schedule";
 import { mondayOf, plannedPerWeek, sessionsIn, weeksOnPlan, weekStatus, type WeekDay } from "@/modules/health/training";
 
@@ -21,7 +25,11 @@ export default async function HealthPage() {
   const next = [...plan.slice(todayIdx + 1), ...plan.slice(0, todayIdx + 1)].find((p) => p.workout);
   const todays = plan[todayIdx].workout;
 
-  const training = await getTraining(now).catch((err) => (console.error(err), null));
+  const [training, apple, calorieTarget] = await Promise.all([
+    getTraining(now).catch((err) => (console.error(err), null)),
+    getHealthDays(addDays(amsterdamYmd(now), -21)).catch((err) => (console.error(err), null)),
+    getCalorieTarget().catch(() => ({ hasMeasure: false, kcal: null })),
+  ]);
   const logged = training?.workouts ?? [];
   const todayYmd = amsterdamYmd(now);
   const week = weekStatus(logged, todayYmd);
@@ -49,8 +57,8 @@ export default async function HealthPage() {
 
       <div className="mt-8">
         <Bento
-          phone={[["today", "today"], ["streak", "streak"], ["week", "week"], ["recent", "recent"]]}
-          desktop={[row(["today", 5], ["week", 7]), row(["streak", 5], ["week", 7]), row(["recent", 12])]}
+          phone={[["today", "today"], ["streak", "streak"], ["week", "week"], ["body", "body"], ["apple", "apple"], ["recent", "recent"]]}
+          desktop={[row(["today", 5], ["week", 7]), row(["streak", 5], ["week", 7]), row(["body", 7], ["apple", 5]), row(["recent", 12])]}
         >
           <Card size="hero" title="Today" area="today">
             {doneToday ? (
@@ -108,6 +116,19 @@ export default async function HealthPage() {
             )}
           </Card>
 
+          <Card title="Body & food" area="body" meta={apple?.days.length ? "from Apple Health" : undefined}>
+            <BodyFacts days={apple?.days ?? []} today={todayYmd} target={calorieTarget.kcal} />
+            {calorieTarget.hasMeasure && <CalorieTarget current={calorieTarget.kcal} />}
+          </Card>
+
+          <Card title="Apple Health" area="apple">
+            {apple ? (
+              <AppleHealthSetup connected={apple.connected} lastSync={apple.lastSync} />
+            ) : (
+              <p className="mt-3 text-sm text-faint">Couldn’t load Apple Health. Try again in a moment.</p>
+            )}
+          </Card>
+
           <Card
             title="Recent workouts"
             area="recent"
@@ -157,7 +178,7 @@ function WeekRow({ d, isToday, connected }: { d: WeekDay<WorkoutRow>; isToday: b
   return (
     <li
       aria-current={isToday ? "date" : undefined}
-      className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 py-3.5 sm:grid-cols-[7rem_8rem_minmax(0,1fr)]"
+      className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 py-3.5 xl:grid-cols-[7rem_8rem_minmax(0,1fr)]"
     >
       <span className={`flex items-center gap-2 ${isToday ? "text-text" : "text-muted"}`}>
         {isToday && <span className="size-1.5 rounded-full bg-dawn" aria-hidden="true" />}
@@ -169,7 +190,7 @@ function WeekRow({ d, isToday, connected }: { d: WeekDay<WorkoutRow>; isToday: b
             {icon}
             {d.planned?.session ?? "Extra"}
           </span>
-          <span className="col-start-2 text-sm text-muted sm:col-start-3">
+          <span className="col-start-2 text-sm text-muted xl:col-start-3">
             {connected && w ? (
               <>
                 <span className="text-gain">Done</span>
@@ -225,5 +246,49 @@ function Dots({ done, target }: { done: number; target: number }) {
         <span key={i} className={`h-1.5 flex-1 rounded-full ${i < done ? "bg-gain" : "bg-line"}`} />
       ))}
     </div>
+  );
+}
+
+const nl = (n: number, d = 0) => n.toLocaleString("nl-NL", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/** This week's steps and calorie budget, and the weight trend. */
+function BodyFacts({ days, today, target }: { days: import("@/modules/health/body").BodyDay[]; today: string; target: number | null }) {
+  if (!days.length) return <p className="mt-3 text-sm text-faint">Weight, steps and calories show up here once the Apple Health shortcut has run.</p>;
+  const monday = mondayOf(today);
+  const w = weightTrend(days, today);
+  const s = stepsWeek(days, monday, today);
+  const c = caloriesWeek(days, monday, today, target);
+  const todayRow = days.find((d) => d.day === today);
+  return (
+    <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 xl:grid-cols-3">
+      <div>
+        <dt className="text-xs text-faint">Weight, 7-day average</dt>
+        <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{w.average === null ? "–" : `${nl(w.average, 1)} kg`}</dd>
+        {w.change !== null && (
+          <dd className={`text-sm tabular-nums ${w.change <= 0 ? "text-gain" : "text-muted"}`}>
+            {w.change <= 0 ? "−" : "+"}
+            {nl(Math.abs(w.change), 1)} kg vs last week
+          </dd>
+        )}
+      </div>
+      <div>
+        <dt className="text-xs text-faint">Steps this week</dt>
+        <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{s.average === null ? "–" : nl(Math.round(s.average))}</dd>
+        <dd className="text-sm text-muted">a day on average{todayRow?.steps ? `, ${nl(todayRow.steps)} today` : ""}</dd>
+      </div>
+      <div className="col-span-2 xl:col-span-1">
+        <dt className="text-xs text-faint">Calories this week</dt>
+        <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{c.logged ? nl(c.eaten) : "–"}</dd>
+        <dd className={`text-sm tabular-nums ${c.budget !== null && c.eaten <= c.budget ? "text-gain" : "text-muted"}`}>
+          {c.budget === null
+            ? c.logged
+              ? "Set your daily target below"
+              : "Nothing logged yet"
+            : c.eaten <= c.budget
+              ? `${nl(c.budget - c.eaten)} kcal left of the budget`
+              : `${nl(c.eaten - c.budget)} kcal over the budget so far`}
+        </dd>
+      </div>
+    </dl>
   );
 }
