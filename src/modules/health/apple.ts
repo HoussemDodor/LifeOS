@@ -48,8 +48,6 @@ export async function checkAppleHealthToken(token: string): Promise<boolean> {
  * "", null or 0, and text can carry a Dutch decimal comma. 0 means "nothing yet".
  */
 export function healthNumber(v: unknown, min: number, max: number, decimals = 0): number | null {
-  // A Shortcuts list of one ("Get Details" on a found sample) arrives as an array.
-  if (Array.isArray(v)) return v.length ? healthNumber(v[0], min, max, decimals) : null;
   let n: number;
   if (typeof v === "number") n = v;
   else if (typeof v === "string") {

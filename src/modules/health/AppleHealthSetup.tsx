@@ -37,8 +37,8 @@ function Steps({ token }: { token: string | null }) {
     <>Add <b className="font-medium text-text">Find Health Samples</b>: type <i>Steps</i>, add the filter <i>Start Date is Today</i>. Then add <b className="font-medium text-text">Calculate Statistics</b> (Sum) and <b className="font-medium text-text">Set Variable</b> <i>Steps</i>.</>,
     <>Do the same for type <i>Dietary Energy</i> (the calories MyFitnessPal writes): Find Health Samples, Calculate Statistics (Sum), Set Variable <i>Calories</i>.</>,
     <>Add <b className="font-medium text-text">Find Health Samples</b>: type <i>Weight</i>, filter <i>Start Date is Today</i>, sort by <i>Start Date, Latest First</i>, limit 1. Then <b className="font-medium text-text">Get Details of Health Samples</b> (Value) and Set Variable <i>Weight</i>.</>,
-    <>Add <b className="font-medium text-text">Get Contents of URL</b> with the address below. Method <i>POST</i>; add a header <i>Authorization</i> with the value below; request body <i>JSON</i> with three <i>Number</i> fields: <i>steps</i> = Steps, <i>calories</i> = Calories, <i>weight</i> = Weight.</>,
-    <>Run it once with the play button. The result lists what LifeOS received; your numbers appear in the card next to this one within a few seconds.</>,
+    <>Add <b className="font-medium text-text">Get Contents of URL</b> with the address below. Method <i>POST</i>; add a header <i>Authorization</i> with the value below; request body <i>JSON</i> with two <i>Number</i> fields: <i>steps</i> = Steps, <i>calories</i> = Calories, and one <i>Text</i> field: <i>weight</i> = Weight (as text it keeps its decimal comma).</>,
+    <>Run it once with the play button. Your numbers for today should appear in the card next to this one within a few seconds.</>,
     <>In the <b className="font-medium text-text">Automation</b> tab, add two personal automations that run <i>LifeOS Health</i>, each set to <i>Run Immediately</i>: <i>App: MyFitnessPal is Closed</i>, and <i>Time of Day: 21:30, Daily</i>.</>,
   ];
   return (

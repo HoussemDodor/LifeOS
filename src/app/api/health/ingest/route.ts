@@ -6,7 +6,8 @@ import { checkAppleHealthToken, healthNumber, saveHealthDay } from "@/modules/he
 /**
  * The Apple Health Shortcut posts today's totals here:
  *   Authorization: Bearer lifeos_ah_…
- *   { "steps": 7432, "calories": 2150, "weight": 98.4, "date": "2026-12-06" (optional) }
+ *   { "steps": 7432, "calories": 2150, "weight": "98,4", "date": "2026-12-06" (optional) }
+ * weight comes as text (as a Number field the Shortcut drops the decimal comma).
  * Outside the login gate (see middleware), so it checks its own token.
  */
 export async function POST(req: NextRequest) {
@@ -28,17 +29,15 @@ export async function POST(req: NextRequest) {
     weight_kg: weightKg(body.weight),
     calories_kcal: healthNumber(body.calories, 1, 20_000),
   };
-  // Always echo what came in, so the Shortcut's result shows why a value is missing.
-  const raw = (v: unknown) =>
-    v === undefined ? "missing" : v === null ? "null" : typeof v === "string" || typeof v === "number" ? v : Array.isArray(v) ? `list of ${v.length}` : typeof v;
-  const received = { steps: raw(body.steps), calories: raw(body.calories), weight: raw(body.weight) };
   if (values.steps === null && values.weight_kg === null && values.calories_kcal === null) {
+    // Echo what came in, so the Shortcut's result shows why (e.g. 0 steps just after midnight).
+    const raw = (v: unknown) => (v === undefined ? "missing" : typeof v === "string" || typeof v === "number" ? v : typeof v);
     return NextResponse.json({
       ok: true,
       day,
       saved: null,
       note: "Nothing to save yet: no steps, weight or calories above 0 for this day.",
-      received,
+      received: { steps: raw(body.steps), calories: raw(body.calories), weight: raw(body.weight) },
     });
   }
   try {
@@ -46,7 +45,7 @@ export async function POST(req: NextRequest) {
     revalidatePath("/");
     revalidatePath("/health");
     revalidatePath("/goals");
-    return NextResponse.json({ ok: true, day, saved, received });
+    return NextResponse.json({ ok: true, day, saved });
   } catch (err) {
     console.error("health ingest:", err);
     return NextResponse.json({ error: "Couldn’t save." }, { status: 500 });
@@ -54,11 +53,19 @@ export async function POST(req: NextRequest) {
 }
 
 /**
- * Body weight in kg. The Shortcut can drop the decimal separator (102,5 arrives as
- * 1025): a whole number from 300 to 3000 can't be a body weight, so it's read as tenths.
+ * Body weight in kg from the Shortcut's text, e.g. "102,5", "102.5", "99,2545" or
+ * "102,5 kg". A weight never has a thousands separator, so one comma or dot is
+ * the decimal mark. Anything else, or outside 30–300 kg, is no weight.
  */
 function weightKg(v: unknown): number | null {
-  const n = healthNumber(v, 30, 3000, 1);
-  if (n === null || n <= 300) return n;
-  return Number.isInteger(n) ? Math.round(n) / 10 : null;
+  let n: number;
+  if (typeof v === "number") n = v;
+  else if (typeof v === "string") {
+    const m = v.trim().match(/^(\d+)(?:[.,](\d+))?\s*(?:kg)?$/i);
+    if (!m) return null;
+    n = Number(`${m[1]}.${m[2] ?? "0"}`);
+  } else return null;
+  if (!Number.isFinite(n)) return null;
+  n = Math.round(n * 10) / 10;
+  return n >= 30 && n <= 300 ? n : null;
 }
