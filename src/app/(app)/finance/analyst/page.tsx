@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { ExternalLink } from "lucide-react";
 import { Bento, Card, row, rows } from "@/components/Card";
 import { Markdown } from "@/components/Markdown";
@@ -9,6 +10,9 @@ import { WaitForReport } from "@/modules/finance/CheckinParts";
 import type { AnalystReport } from "@/modules/finance/analyst";
 import { getAnalystPage, type CorePlan } from "@/modules/finance/analyst-data";
 import { hasAnthropic } from "@/modules/finance/coach";
+import { monthToReview } from "@/modules/finance/facts";
+import { extractActions, getReportActions } from "@/modules/finance/report-actions";
+import { sampleActions, YourActions } from "@/modules/finance/YourActions";
 
 export const dynamic = "force-dynamic";
 // The analyst runs in the background after the button is pressed; give it room.
@@ -43,12 +47,20 @@ export default async function AnalystPage({ searchParams }: { searchParams: Prom
   const proposal = plans.find((p) => p.status === "proposed");
   const active = plans.find((p) => p.status === "active");
   const ready = hasDatabase() && hasAnthropic();
+
+  // One-off actions from this report (picked out once, in the background, if that never ran).
+  const actions = r && current && hasDatabase() && !isSample ? await getReportActions(current.id, { month: current.month, currentMonth: monthToReview() }) : null;
+  const runNow = Boolean(actions?.needsRun && hasAnthropic());
+  if (runNow && current && r) after(() => extractActions(current.id, "analyst", r));
+  const actionsView = isSample && r ? sampleActions("analyst") : actions && { items: runNow ? null : actions.items, running: actions.running || runNow };
+  const showActions = Boolean(actionsView && (actionsView.running || (actionsView.items?.length ?? 0) > 0));
   const side = r ? ([(proposal || active) && "coreplan", "money", r.watch.length > 0 && "watch"].filter(Boolean) as string[]) : [];
   const status = current?.status === "running" || current?.status === "failed" || (!current && !isSample && hasDatabase());
   const phone = rows(
     row(["run", 2]),
     row([status && "status", 2]),
     row([!!(r && f) && "head", 2]),
+    row([showActions && "actions", 2]),
     row([!!r && "brief", 2]),
     ...side.map((x) => row([x, 2])),
     row([!!(r && f) && "satellite", 2]),
@@ -59,6 +71,7 @@ export default async function AnalystPage({ searchParams }: { searchParams: Prom
     row(["run", 12]),
     row([status && "status", 12]),
     row([!!(r && f) && "head", 12]),
+    row([showActions && "actions", 12]),
     ...side.map((x) => row(["brief", 8], [x, 4])),
     row([!!(r && f) && "satellite", 12]),
     row([!!r && "core", 12]),
@@ -126,6 +139,12 @@ export default async function AnalystPage({ searchParams }: { searchParams: Prom
               {r.failed.length > 0 && (
                 <p className="mt-3 text-sm text-dawn">Research didn’t finish for {r.failed.join(", ")}; the report covers the rest.</p>
               )}
+            </Card>
+          )}
+
+          {showActions && actionsView && (
+            <Card title="Your actions" area="actions">
+              <YourActions actions={actionsView} />
             </Card>
           )}
 

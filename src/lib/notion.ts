@@ -2,7 +2,8 @@ import "server-only";
 
 /**
  * Minimal Notion REST client (no SDK). Needs an internal integration token
- * with "Read content" and "Update content" (to tick off tasks) on the
+ * with "Read content", "Update content" (to tick off tasks) and "Insert
+ * content" (to add tasks from the finance reports) on the
  * "LifeOS Briefings" and "Tasks" databases:
  * notion.so/profile/integrations → New integration → copy the secret, then on
  * each database: ••• → Connections → add the integration.
@@ -56,6 +57,15 @@ export function getPage(id: string) {
 
 export function updatePageProperties(id: string, properties: Record<string, unknown>) {
   return notion<Page>(`/pages/${id}`, { method: "PATCH", body: JSON.stringify({ properties }) });
+}
+
+/** New page in a data source. Needs the integration's "Insert content" capability. */
+export function createPage(dataSourceId: string, properties: Record<string, unknown>) {
+  return notion<Page>(`/pages`, {
+    method: "POST",
+    cache: "no-store",
+    body: JSON.stringify({ parent: { type: "data_source_id", data_source_id: dataSourceId }, properties }),
+  });
 }
 
 export async function pageJsonBlock<T>(pageId: string): Promise<T | null> {

@@ -5,6 +5,7 @@ import { recordUsage } from "@/lib/ai-usage";
 import { db } from "@/lib/supabase";
 import type { AnalystFacts } from "./analyst-facts";
 import { COACH_MODEL } from "./coach";
+import { extractActions } from "./report-actions";
 
 /**
  * Portfolio analyst (finance-agents.md, step 4b). A workflow, not a free agent:
@@ -382,6 +383,7 @@ export async function runAnalyst(checkinId: string, facts: AnalystFacts): Promis
       .from("finance_checkins")
       .update({ status: "done", report, model: msg.model, usage: msg.usage, finished_at: new Date().toISOString() })
       .eq("id", checkinId);
+    await extractActions(checkinId, "analyst", report);
   } catch (err) {
     console.error("runAnalyst:", err);
     const msg =

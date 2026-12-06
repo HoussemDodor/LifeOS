@@ -5,6 +5,7 @@ import { recordUsage } from "@/lib/ai-usage";
 import { db } from "@/lib/supabase";
 import { addMonths, type CheckinFacts } from "./facts";
 import { CATEGORIES } from "./ing-csv";
+import { extractActions } from "./report-actions";
 
 export const COACH_MODEL = "claude-opus-5-5";
 export const hasAnthropic = () => Boolean(process.env.ANTHROPIC_API_KEY);
@@ -121,6 +122,7 @@ export async function runCoach(checkinId: string, facts: CheckinFacts): Promise<
         finished_at: new Date().toISOString(),
       })
       .eq("id", checkinId);
+    await extractActions(checkinId, "coach", report);
   } catch (err) {
     console.error("runCoach:", err);
     const msg =

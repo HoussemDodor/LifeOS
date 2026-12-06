@@ -1,13 +1,18 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { Bento, Card, row, rows } from "@/components/Card";
 import { Markdown } from "@/components/Markdown";
 import { OpenChat } from "@/modules/finance/ChatBubble";
 import { eur } from "@/lib/format";
 import { hasDatabase } from "@/lib/supabase";
+import { hasNotion as hasNotionTasks } from "@/lib/notion";
 import { NewPromises, RunCheckin, TargetProposal, UndoChange, WaitForReport } from "@/modules/finance/CheckinParts";
 import { hasAnthropic } from "@/modules/finance/coach";
 import { getCheckinPage } from "@/modules/finance/checkin-data";
 import { monthToReview } from "@/modules/finance/facts";
+import { SavingsTask } from "@/modules/finance/ActionParts";
+import { extractActions, getReportActions, savingsTaskAdded } from "@/modules/finance/report-actions";
+import { dayLabel, sampleActions, YourActions } from "@/modules/finance/YourActions";
 
 export const dynamic = "force-dynamic";
 // The coach runs in the background after the button is pressed; give it room.
@@ -30,6 +35,14 @@ export default async function CheckinPage({ searchParams }: { searchParams: Prom
   const doneForMonth = history.some((h) => h.month === month && h.status === "done");
 
   const report = current?.status === "done" && r ? r : null;
+
+  // One-off actions from this report (picked out once, in the background, if that never ran).
+  const actions = report && current && hasDatabase() ? await getReportActions(current.id, { month: current.month, currentMonth: month }) : null;
+  const runNow = Boolean(actions?.needsRun && hasAnthropic());
+  if (runNow && current && report) after(() => extractActions(current.id, "coach", report));
+  const actionsView = !hasDatabase() && report ? sampleActions("coach") : actions && { items: runNow ? null : actions.items, running: actions.running || runNow };
+  const showActions = Boolean(actionsView && (actionsView.running || (actionsView.items?.length ?? 0) > 0));
+  const savings = report && active && !proposal && hasNotionTasks() ? await savingsTaskAdded(active.id) : null;
   const side = report
     ? ([
         (proposal || active) && "target",
@@ -44,6 +57,7 @@ export default async function CheckinPage({ searchParams }: { searchParams: Prom
     row(["run", 2]),
     row([status && "status", 2]),
     row([!!report && "head", 2]),
+    row([showActions && "actions", 2]),
     row([!!report && "brief", 2]),
     ...side.map((x) => row([x, 2])),
     row([history.length > 1 && "history", 2]),
@@ -52,6 +66,7 @@ export default async function CheckinPage({ searchParams }: { searchParams: Prom
     row(["run", 12]),
     row([status && "status", 12]),
     row([!!report && "head", 12]),
+    row([showActions && "actions", 12]),
     ...(report ? (side.length ? side.map((x) => row(["brief", 8], [x, 4])) : [row(["brief", 12])]) : []),
     row([history.length > 1 && "history", 12]),
   );
@@ -138,6 +153,12 @@ export default async function CheckinPage({ searchParams }: { searchParams: Prom
             </Card>
           )}
 
+          {showActions && actionsView && (
+            <Card title="Your actions" area="actions">
+              <YourActions actions={actionsView} />
+            </Card>
+          )}
+
           {report && (
             <Card title="The coach" area="brief" meta={<OpenChat agent="coach" label="Ask the coach" />}>
               <Markdown text={report.briefing} className="mt-4 max-w-[62ch] font-serif text-[1.15rem] leading-[1.65] text-text/90" />
@@ -154,9 +175,19 @@ export default async function CheckinPage({ searchParams }: { searchParams: Prom
                   <TargetProposal id={proposal.id} amount={proposal.monthly_savings} reasoning={proposal.reasoning} />
                 ) : (
                   active && (
-                    <p className="text-2xl font-semibold tabular-nums tracking-tight">
-                      {eur(active.monthly_savings)} <span className="text-sm font-normal text-muted">a month</span>
-                    </p>
+                    <>
+                      <p className="text-2xl font-semibold tabular-nums tracking-tight">
+                        {eur(active.monthly_savings)} <span className="text-sm font-normal text-muted">a month</span>
+                      </p>
+                      {savings && (
+                        <SavingsTask
+                          targetId={active.id}
+                          label={`Move ${eur(active.monthly_savings, Number.isInteger(active.monthly_savings) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })} to savings`}
+                          dueLabel={dayLabel(savings.due)}
+                          added={savings.added}
+                        />
+                      )}
+                    </>
                   )
                 )}
               </div>
