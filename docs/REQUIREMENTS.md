@@ -5,7 +5,7 @@ production at houssem.dodor.nl, not just locally.
 Status key: ✅ done · 🟡 built, not live/verified · ⬜ not started.
 Items marked *(suggested)* were added by Claude as improvements on the original ask.
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 ## 1. Platform
 
@@ -23,6 +23,7 @@ Last updated: 2026-12-06
 | P7 | Installable as a home-screen app on iPhone (PWA manifest + icon), opens full screen | ✅ manifest, dawn icon, standalone mode, status-bar safe area |
 | P11 | AI usage and costs tracker in the bottom-left of the sidebar: token use and spend of the LifeOS AI agents (spending coach, portfolio analyst, chats), e.g. this month vs the API spend cap | ✅ every Claude call logged in `ai_usage`; sidebar shows this month in US$ vs `AI_SPEND_CAP_USD` ($10), per feature on hover |
 | P12 | *(suggested)* Modern card layout: bento cards of different sizes on every screen, same dark palette and dawn accent | ✅ 2026-12-05: `Card`/`Bento` in `src/components/Card.tsx`; Today, Inbox, all Finance tabs, Health, Habits |
+| P13 | Feels fast and smooth on the phone, with purposeful animation (asked 2026-12-07) | 🟡 step 1 live 2026-12-07: functions moved to Dublin next to the database (a database round trip 0,24 → 0,16 s), loading skeleton on every screen so a tap answers at once. Next: step 2 native feel (mobile-native skill), step 3 motion (find-animation-opportunities → his approval → animate, screen fades). Skills vendored in `.claude/skills` |
 
 ## 2. Inbox, agenda and to-dos
 
