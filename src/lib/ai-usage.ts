@@ -6,7 +6,7 @@ import { db, hasDatabase } from "@/lib/supabase";
  * dollars per million tokens, so this tracks dollars too: the numbers line up
  * with the spend limit in console.anthropic.com.
  */
-export type AiFeature = "coach" | "analyst" | "coach_chat" | "analyst_chat";
+export type AiFeature = "coach" | "analyst" | "coach_chat" | "analyst_chat" | "goal_review" | "goal_chat";
 
 /** $ per million tokens: input, output, cache read. Cache writes (5-minute) cost 1.25× input. */
 const PRICES: Record<string, { input: number; output: number; cacheRead: number }> = {
@@ -77,6 +77,8 @@ const LABELS: Record<AiFeature, string> = {
   analyst: "Portfolio analyst",
   coach_chat: "Coach chat",
   analyst_chat: "Analyst chat",
+  goal_review: "Sunday review",
+  goal_chat: "Goal coach chat",
 };
 export const featureLabel = (f: AiFeature) => LABELS[f];
 

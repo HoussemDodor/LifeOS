@@ -50,6 +50,7 @@ export const modules: LifeModule[] = [
     sections: [
       { name: "Goals", href: "/goals" },
       { name: "Journal", href: "/goals/journal" },
+      { name: "Review", href: "/goals/review" },
     ],
   },
   { id: "bills", name: "Subscriptions", short: "Bills", href: "/bills", icon: Receipt, status: "planned", description: "Recurring costs found in your transactions" },

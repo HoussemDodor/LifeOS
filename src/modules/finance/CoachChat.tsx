@@ -33,10 +33,23 @@ const AGENTS = {
       "What changed since my last report?",
     ],
   },
+  goals: {
+    name: "Goal coach",
+    base: null,
+    intro: "Ask anything about your goals, your week or your habits. A few to start with:",
+    placeholder: "Ask about your goals",
+    footer: "Answers come from your goals, journal, Apple Health and Hevy; a question costs a few cents.",
+    suggestions: [
+      "How did this week go so far?",
+      "What usually happens before I slip?",
+      "Am I on track for my health goal?",
+      "I'm in a slump. What's the smallest thing I can do today?",
+    ],
+  },
 } as const;
 
 export type ChatAgentId = keyof typeof AGENTS;
-export const AGENT_NAMES: Record<ChatAgentId, string> = { coach: AGENTS.coach.name, analyst: AGENTS.analyst.name };
+export const AGENT_NAMES: Record<ChatAgentId, string> = { coach: AGENTS.coach.name, analyst: AGENTS.analyst.name, goals: AGENTS.goals.name };
 
 interface Msg extends ChatMessageView {
   pending?: boolean;

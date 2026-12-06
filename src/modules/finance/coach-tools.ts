@@ -249,7 +249,7 @@ async function checkinReports() {
   };
 }
 
-export async function searchPastChats(raw: unknown, currentChatId: string, agent: "coach" | "analyst" = "coach") {
+export async function searchPastChats(raw: unknown, currentChatId: string, agent: "coach" | "analyst" | "goals" = "coach") {
   const { query } = SearchChatsInput.parse(raw);
   const pattern = `%${query.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
   const { data } = await db()

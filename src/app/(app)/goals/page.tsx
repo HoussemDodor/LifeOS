@@ -4,6 +4,9 @@ import { CYCLE_WEEKS } from "@/modules/goals/cycles";
 import { getGoalsPage } from "@/modules/goals/data";
 import { GoalActions, MeasureRow } from "@/modules/goals/GoalParts";
 import { NotificationsCard } from "@/modules/goals/NotificationsCard";
+import { getPriorities } from "@/modules/goals/review";
+import { PriorityList } from "@/modules/goals/ReviewParts";
+import { mondayOf } from "@/modules/goals/cycles";
 import { AREAS, ON_TRACK, type GoalView, type WeekScore } from "@/modules/goals/types";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +16,10 @@ const day = (ymd: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", m
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 export default async function GoalsPage() {
-  const { cycle, goals, weeks, thisWeek, isSample } = await getGoalsPage();
+  const { today, cycle, goals, weeks, thisWeek, isSample } = await getGoalsPage();
+  const priorities = await getPriorities(mondayOf(today));
+  const accepted = priorities.filter((p) => p.status === "accepted");
+  const proposed = priorities.some((p) => p.status === "proposed");
   const drafts = goals.filter((g) => g.status === "draft").length;
   const score = thisWeek.total ? thisWeek.done / thisWeek.total : null;
   const cycleNo = Math.max(1, cycle.cycle);
@@ -22,8 +28,8 @@ export default async function GoalsPage() {
   const ids = goals.map((_, i) => `goal${i + 1}`);
   const pairs: [string, number][][] = [];
   for (let i = 0; i < ids.length; i += 2) pairs.push([[ids[i], 6], [ids[i + 1] ?? ids[i], 6]]);
-  const phone = rows(row(["cycle", 2]), ...ids.map((id) => row([id, 2])), row(["slip", 2]), row(["notify", 2]));
-  const desktop = rows(row(["cycle", 12]), ...pairs.map((p) => row(...p)), row(["slip", 12]), row(["notify", 12]));
+  const phone = rows(row(["cycle", 2]), row(["focus", 2]), ...ids.map((id) => row([id, 2])), row(["slip", 2]), row(["notify", 2]));
+  const desktop = rows(row(["cycle", 12]), row(["focus", 12]), ...pairs.map((p) => row(...p)), row(["slip", 12]), row(["notify", 12]));
 
   return (
     <>
@@ -76,6 +82,24 @@ export default async function GoalsPage() {
                 </div>
               </div>
               <WeekStrip weeks={weeks} />
+            </Card>
+
+            <Card
+              area="focus"
+              title="This week’s priorities"
+              href="/goals/review"
+              hrefLabel="Review"
+              meta={accepted.length ? `${accepted.filter((p) => p.done).length} of ${accepted.length} done` : undefined}
+            >
+              {accepted.length ? (
+                <PriorityList items={accepted} />
+              ) : (
+                <p className="mt-3 max-w-[62ch] text-muted">
+                  {proposed
+                    ? "The goal coach proposed three priorities for this week. Accept or change them on the Review page."
+                    : "Every Sunday at 19:00 the goal coach reviews your week and proposes three priorities for the next. They show up here once you accept them."}
+                </p>
+              )}
             </Card>
 
             {goals.map((g, i) => (

@@ -244,3 +244,70 @@ export async function getJournal(now = new Date()): Promise<JournalPage> {
     isSample: !hasDatabase(),
   };
 }
+
+/* ---------- For the goal coach (Sunday review, chat) ---------- */
+
+export interface GoalWeekFacts {
+  week: { monday: string; sunday: string; cycle: number; cycle_week: number; warm_up: boolean };
+  goals: {
+    area: string;
+    title: string;
+    status: string;
+    why: string;
+    evidence: string;
+    due: string;
+    target: string | null;
+    this_cycle_target: string | null;
+    progress: { current: number | null; as_of: string | null; note: string | null } | null;
+    measures: { name: string; cadence: string; done: boolean; filled_by_lifeos: boolean; detail: string | null }[];
+  }[];
+  /** Share of weekly actions done (active goals only), oldest first. */
+  scores: { monday: string; done: number; total: number }[];
+}
+
+/**
+ * Goals and their measures as they stood for one week (Monday), plus the
+ * scores of the weeks before it. Measures that count per month use the month
+ * of that week's Sunday.
+ */
+export async function getGoalWeekFacts(monday: string, weeksBack = 4): Promise<GoalWeekFacts> {
+  const sunday = addDays(monday, 6);
+  const cycle = cycleOf(monday);
+  const { goals, measures, targets, facts } = await loadFacts(addDays(monday, -7 * weeksBack));
+  const mc = measureCycleFor(monday);
+  return {
+    week: { monday, sunday, cycle: cycle.cycle, cycle_week: cycle.week, warm_up: cycle.cycle === 0 },
+    goals: goals.map((g) => {
+      const progress =
+        g.target_unit === "eur" && facts.money
+          ? { current: Math.round(facts.money.total), as_of: facts.money.asOf, note: facts.money.hasSavings ? null : "ING savings account not in LifeOS yet, so this is low" }
+          : g.target_unit === "kg"
+            ? (() => {
+                const p = weightProgress(facts.health, sunday < facts.today ? addDays(sunday, 1) : facts.today);
+                return { current: Number.isNaN(p!.current) ? null : Math.round(p!.current * 10) / 10, as_of: p!.asOf, note: p!.note };
+              })()
+            : null;
+      return {
+        area: g.area,
+        title: g.title,
+        status: g.status,
+        why: g.why,
+        evidence: g.evidence,
+        due: g.due,
+        target: g.target_value === null ? null : `${Number(g.target_value)} ${g.target_unit === "eur" ? "EUR" : "kg"}`,
+        this_cycle_target: targets.get(`${g.id}|${mc}`) ?? null,
+        progress,
+        measures: measures
+          .filter((m) => m.goal_id === g.id && applies(m, mc))
+          .map((m) => {
+            const s = measureState(m, m.cadence === "month" ? sunday : monday, facts);
+            return { name: m.name, cadence: m.cadence, done: s.done, filled_by_lifeos: s.auto, detail: s.detail };
+          }),
+      };
+    }),
+    scores: Array.from({ length: weeksBack + 1 }, (_, i) => addDays(monday, -7 * (weeksBack - i))).map((m) => ({
+      monday: m,
+      ...weekScore(goals, measures, m, facts),
+    })),
+  };
+}

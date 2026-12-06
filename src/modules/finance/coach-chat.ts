@@ -29,7 +29,7 @@ const MAX_STEPS = 8;
 
 /** What makes one chat agent different from another (coach, analyst). */
 export interface ChatAgent {
-  agent: "coach" | "analyst";
+  agent: "coach" | "analyst" | "goals";
   /** Name used in messages ("The coach declined..."). */
   who: string;
   feature: AiFeature;

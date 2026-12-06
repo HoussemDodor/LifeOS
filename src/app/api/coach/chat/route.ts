@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isSignedIn } from "@/lib/require-session";
 import { ANALYST_CHAT } from "@/modules/finance/analyst-chat";
+import { GOAL_CHAT } from "@/modules/goals/goal-chat";
 import { chatBlocked, COACH_CHAT, runChatTurn, type ChatEvent } from "@/modules/finance/coach-chat";
 
 export const dynamic = "force-dynamic";
@@ -8,12 +9,12 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 const Body = z.object({
-  agent: z.enum(["coach", "analyst"]).optional(),
+  agent: z.enum(["coach", "analyst", "goals"]).optional(),
   chatId: z.string().uuid().nullable().optional(),
   message: z.string().trim().min(1).max(2000),
 });
 
-/** One chat turn with the coach or the analyst, streamed back as newline-separated JSON events. */
+/** One chat turn with the coach, the analyst or the goal coach, streamed back as newline-separated JSON events. */
 export async function POST(req: Request) {
   // The middleware already requires a session; check again like every action does.
   if (!(await isSignedIn())) return Response.json({ error: "Sign in again." }, { status: 401 });
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return Response.json({ error: "Type a question first." }, { status: 400 });
   const blocked = await chatBlocked();
   if (blocked) return Response.json({ error: blocked }, { status: 409 });
-  const agent = parsed.data.agent === "analyst" ? ANALYST_CHAT : COACH_CHAT;
+  const agent = parsed.data.agent === "analyst" ? ANALYST_CHAT : parsed.data.agent === "goals" ? GOAL_CHAT : COACH_CHAT;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({

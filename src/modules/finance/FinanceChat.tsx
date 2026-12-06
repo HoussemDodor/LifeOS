@@ -7,21 +7,38 @@ import { AGENT_NAMES, CoachChat, type ChatAgentId } from "./CoachChat";
 import type { ChatMessageView, ChatSummary } from "./coach-chat";
 
 const OPEN_EVENT = "lifeos:open-chat";
-const AGENTS: ChatAgentId[] = ["coach", "analyst"];
+const FINANCE: ChatAgentId[] = ["coach", "analyst"];
 
-/** Which agent fits the page you're on: investments → analyst, everything else → coach. */
+/** Which agent fits the page you're on: goals → goal coach, investments → analyst, other finance → coach. */
 const agentFor = (path: string): ChatAgentId =>
-  path.startsWith("/finance/portfolio") || path.startsWith("/finance/analyst") ? "analyst" : "coach";
+  path.startsWith("/goals")
+    ? "goals"
+    : path.startsWith("/finance/portfolio") ||
+        path.startsWith("/finance/analyst")
+      ? "analyst"
+      : "coach";
 
 const day = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Amsterdam" }).format(new Date(iso));
+  new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "Europe/Amsterdam",
+  }).format(new Date(iso));
 
-/** A button anywhere on a finance page that opens the chat bubble with one agent. */
-export function OpenChat({ agent, label }: { agent: ChatAgentId; label: string }) {
+/** A button anywhere on a page with the bubble that opens the chat bubble with one agent. */
+export function OpenChat({
+  agent,
+  label,
+}: {
+  agent: ChatAgentId;
+  label: string;
+}) {
   return (
     <button
       type="button"
-      onClick={() => window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { agent } }))}
+      onClick={() =>
+        window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { agent } }))
+      }
       className="rounded hover:text-text focus-visible:outline-2 focus-visible:outline-dawn"
     >
       {label}
@@ -34,13 +51,23 @@ export function OpenChat({ agent, label }: { agent: ChatAgentId; label: string }
  * bar). One bubble, two agents: it opens on the agent for the page and you
  * can switch. On a phone the chat takes the whole screen.
  */
-export function FinanceChat({ disabledReason }: { disabledReason: string | null }) {
+export function FinanceChat({
+  disabledReason,
+  agents = FINANCE,
+}: {
+  disabledReason: string | null;
+  agents?: ChatAgentId[];
+}) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [agent, setAgent] = useState<ChatAgentId>(() => agentFor(path));
   const [view, setView] = useState<"chat" | "list">("chat");
   // The chat you're in, per agent, so switching back finds it again.
-  const [chatIds, setChatIds] = useState<Record<ChatAgentId, string | null>>({ coach: null, analyst: null });
+  const [chatIds, setChatIds] = useState<Record<ChatAgentId, string | null>>({
+    coach: null,
+    analyst: null,
+    goals: null,
+  });
   const [messages, setMessages] = useState<ChatMessageView[]>([]);
   const [chats, setChats] = useState<ChatSummary[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -65,7 +92,9 @@ export function FinanceChat({ disabledReason }: { disabledReason: string | null 
     }
     setLoading(true);
     try {
-      const res = await fetch(`/api/coach/chats?agent=${a}&chat=${id}`, { cache: "no-store" });
+      const res = await fetch(`/api/coach/chats?agent=${a}&chat=${id}`, {
+        cache: "no-store",
+      });
       const body = await res.json();
       if (!res.ok) throw new Error(body?.error ?? "Couldn’t open that chat.");
       setMessages(body.messages);
@@ -81,7 +110,9 @@ export function FinanceChat({ disabledReason }: { disabledReason: string | null 
     setChats(null);
     setError(null);
     try {
-      const res = await fetch(`/api/coach/chats?agent=${a}`, { cache: "no-store" });
+      const res = await fetch(`/api/coach/chats?agent=${a}`, {
+        cache: "no-store",
+      });
       const body = await res.json();
       if (!res.ok) throw new Error(body?.error ?? "Couldn’t load your chats.");
       setChats(body.chats);
@@ -115,7 +146,9 @@ export function FinanceChat({ disabledReason }: { disabledReason: string | null 
   // Focus into the panel on open; Escape closes and returns focus to the bubble.
   useEffect(() => {
     if (!open) return;
-    panelRef.current?.querySelector<HTMLElement>("textarea:not([disabled]), button")?.focus();
+    panelRef.current
+      ?.querySelector<HTMLElement>("textarea:not([disabled]), button")
+      ?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
@@ -156,21 +189,31 @@ export function FinanceChat({ disabledReason }: { disabledReason: string | null 
           className="fixed inset-0 z-50 flex flex-col bg-surface md:inset-auto md:bottom-8 md:right-8 md:h-[min(42rem,calc(100dvh-4rem))] md:w-[26rem] md:rounded-xl md:border md:border-line"
         >
           <header className="flex items-center gap-2 border-b border-line px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] md:pt-2.5">
-            <div role="group" aria-label="Agent" className="flex rounded-lg border border-line p-0.5">
-              {AGENTS.map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  aria-pressed={a === agent}
-                  onClick={() => switchAgent(a)}
-                  className={`rounded-md px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-dawn ${
-                    a === agent ? "bg-surface-2 text-text" : "text-muted hover:text-text"
-                  }`}
-                >
-                  {AGENT_NAMES[a]}
-                </button>
-              ))}
-            </div>
+            {agents.length === 1 ? (
+              <p className="px-1 text-sm font-medium">{name}</p>
+            ) : (
+              <div
+                role="group"
+                aria-label="Agent"
+                className="flex rounded-lg border border-line p-0.5"
+              >
+                {agents.map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    aria-pressed={a === agent}
+                    onClick={() => switchAgent(a)}
+                    className={`rounded-md px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-dawn ${
+                      a === agent
+                        ? "bg-surface-2 text-text"
+                        : "text-muted hover:text-text"
+                    }`}
+                  >
+                    {AGENT_NAMES[a]}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="ml-auto flex items-center">
               <button
                 type="button"
@@ -232,14 +275,22 @@ export function FinanceChat({ disabledReason }: { disabledReason: string | null 
                         }}
                         className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-2.5 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-dawn"
                       >
-                        <span className={`line-clamp-2 text-[15px] ${c.id === chatId ? "text-dawn" : ""}`}>{c.title}</span>
-                        <span className="text-xs text-faint">{day(c.updatedAt)}</span>
+                        <span
+                          className={`line-clamp-2 text-[15px] ${c.id === chatId ? "text-dawn" : ""}`}
+                        >
+                          {c.title}
+                        </span>
+                        <span className="text-xs text-faint">
+                          {day(c.updatedAt)}
+                        </span>
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-faint">No chats with the {name.toLowerCase()} yet.</p>
+                <p className="text-sm text-faint">
+                  No chats with the {name.toLowerCase()} yet.
+                </p>
               )
             ) : loading ? (
               <p className="text-sm text-muted">Opening chat…</p>
