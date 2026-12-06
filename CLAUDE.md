@@ -73,6 +73,14 @@ Bigger features: propose a short plan first, build in small deployable steps.
 - For new screens, load the **frontend-design** skill first (installed as a
   plugin; the file is also at `~/.claude/plugins/marketplaces/claude-plugins-official/plugins/frontend-design/skills/frontend-design/SKILL.md`); for charts the
   **dataviz** skill.
+- Project skills in `.claude/skills/` (fixed copies, see `SOURCES.md`): for
+  motion **find-animation-opportunities** (proposes, then Houssem approves) and
+  **animate**; for phone feel **mobile-native**; for screen transitions
+  **react-view-transitions**; for speed **react-best-practices**.
+- Every module screen has a `loading.tsx` with `<PageSkeleton>`, so a tap
+  answers at once. A new module gets one too.
+- Functions run in Vercel `dub1` (Dublin, `vercel.json`), next to Supabase in
+  `eu-west-1`. Keep them together.
 
 ## Data and services
 
