@@ -288,6 +288,17 @@ function BodyFacts({ days, today, target }: { days: import("@/modules/health/bod
               ? `${nl(c.budget - c.eaten)} kcal left of the budget`
               : `${nl(c.eaten - c.budget)} kcal over the budget so far`}
         </dd>
+        {todayRow?.calories_kcal != null && (
+          // Today so far, kept neutral: the weekly budget is the measure, never a daily pass/fail.
+          <dd className="text-sm tabular-nums text-muted">
+            {nl(todayRow.calories_kcal)} kcal today
+            {target
+              ? todayRow.calories_kcal <= target
+                ? `, ${nl(target - todayRow.calories_kcal)} left of your ${nl(target)}`
+                : `, ${nl(todayRow.calories_kcal - target)} over your ${nl(target)}`
+              : ""}
+          </dd>
+        )}
       </div>
     </dl>
   );
