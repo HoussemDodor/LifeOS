@@ -6,9 +6,7 @@ import { checkAppleHealthToken, healthNumber, saveHealthDay } from "@/modules/he
 /**
  * The Apple Health Shortcut posts today's totals here:
  *   Authorization: Bearer lifeos_ah_…
- *   { "steps": 7432, "calories": 2150, "weight": 98.4, "weight_date": "2026-12-04", "date": "2026-12-06" (optional) }
- * weight is the latest weigh-in, whatever day it was; weight_date (yyyy-MM-dd, or any text
- * starting with it) saves it on that day. Without one it counts for today.
+ *   { "steps": 7432, "calories": 2150, "weight": 98.4, "date": "2026-12-06" (optional) }
  * Outside the login gate (see middleware), so it checks its own token.
  */
 export async function POST(req: NextRequest) {
@@ -25,19 +23,15 @@ export async function POST(req: NextRequest) {
       ? body.date
       : today;
 
-  // The latest weigh-in may be from an earlier day (up to 30 days back): save it there.
-  const wd = typeof body.weight_date === "string" ? body.weight_date.trim().slice(0, 10) : "";
-  const weightDay = /^\d{4}-\d{2}-\d{2}$/.test(wd) && wd <= today && wd >= addDays(today, -30) ? wd : day;
-
   const values = {
     steps: healthNumber(body.steps, 1, 200_000),
-    weight_kg: healthNumber(body.weight, 30, 300, 1),
+    weight_kg: weightKg(body.weight),
     calories_kcal: healthNumber(body.calories, 1, 20_000),
   };
   // Always echo what came in, so the Shortcut's result shows why a value is missing.
   const raw = (v: unknown) =>
     v === undefined ? "missing" : v === null ? "null" : typeof v === "string" || typeof v === "number" ? v : Array.isArray(v) ? `list of ${v.length}` : typeof v;
-  const received = { steps: raw(body.steps), calories: raw(body.calories), weight: raw(body.weight), weight_date: raw(body.weight_date) };
+  const received = { steps: raw(body.steps), calories: raw(body.calories), weight: raw(body.weight) };
   if (values.steps === null && values.weight_kg === null && values.calories_kcal === null) {
     return NextResponse.json({
       ok: true,
@@ -48,17 +42,23 @@ export async function POST(req: NextRequest) {
     });
   }
   try {
-    const { weight_kg, ...rest } = values;
-    const elsewhere = weight_kg !== null && weightDay !== day;
-    const weight = elsewhere ? await saveHealthDay(weightDay, { steps: null, calories_kcal: null, weight_kg }) : null;
-    const forDay = elsewhere ? { ...rest, weight_kg: null } : values;
-    const saved = forDay.steps !== null || forDay.calories_kcal !== null || forDay.weight_kg !== null ? await saveHealthDay(day, forDay) : null;
+    const saved = await saveHealthDay(day, values);
     revalidatePath("/");
     revalidatePath("/health");
     revalidatePath("/goals");
-    return NextResponse.json({ ok: true, day, saved, ...(weight && { weight: { day: weightDay, kg: weight.weight_kg } }), received });
+    return NextResponse.json({ ok: true, day, saved, received });
   } catch (err) {
     console.error("health ingest:", err);
     return NextResponse.json({ error: "Couldn’t save." }, { status: 500 });
   }
+}
+
+/**
+ * Body weight in kg. The Shortcut can drop the decimal separator (102,5 arrives as
+ * 1025): a whole number from 300 to 3000 can't be a body weight, so it's read as tenths.
+ */
+function weightKg(v: unknown): number | null {
+  const n = healthNumber(v, 30, 3000, 1);
+  if (n === null || n <= 300) return n;
+  return Number.isInteger(n) ? Math.round(n) / 10 : null;
 }
