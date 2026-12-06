@@ -16,6 +16,9 @@
   --viz-1: #3987e5;      /* core */
   --viz-2: #d95926;      /* single stocks */
   --viz-3: #199e70;      /* spare chart colour */
+  /* Motion tokens (Emil Kowalski's curves, see .claude/skills/animate). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   color-scheme: dark;
 }
 
@@ -46,6 +49,66 @@ body {
 body {
   font-family: var(--font-grotesk), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Feel like an installed app on the phone (.claude/skills/mobile-native).
+ * Unlayered on purpose: these win over Tailwind utilities.
+ */
+html {
+  -webkit-tap-highlight-color: transparent; /* no grey flash on tap; :active below gives feedback */
+  -webkit-text-size-adjust: 100%;           /* no font inflation in landscape */
+}
+html,
+body {
+  overscroll-behavior: none; /* no page bounce or pull-to-refresh behind the app frame */
+}
+
+/* iOS zooms into any field under 16px and doesn't zoom back. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Taps fire at once (no double-tap-zoom wait); control labels don't get selected on long-press. */
+a,
+button,
+label,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+}
+button,
+summary,
+[role="button"],
+nav a {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Press feedback the moment a finger lands, not when it lifts. Keeps the colour fades buttons had. */
+button:not(:disabled),
+summary,
+[role="button"],
+nav a,
+label:has(> input[type="checkbox"]) {
+  transition:
+    scale 160ms var(--ease-out),
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease;
+}
+button:not(:disabled):active,
+summary:active,
+[role="button"]:active,
+nav a:active,
+label:has(> input[type="checkbox"]):active {
+  scale: 0.97;
 }
 
 :focus-visible {
