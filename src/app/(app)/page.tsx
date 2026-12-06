@@ -1,7 +1,7 @@
 import { Check, Dumbbell, Mail } from "lucide-react";
 import { Bento, Card } from "@/components/Card";
 import { Sparkline } from "@/components/Sparkline";
-import { duration, eur, kg, localHours, longDate, relativeDue, time } from "@/lib/format";
+import { duration, kg, localHours, longDate, relativeDue, time } from "@/lib/format";
 import { getTraining } from "@/modules/health/data";
 import { HevySync } from "@/modules/health/HevySync";
 import { clashesWith, weekdayOf, weekPlan, workoutOn, WEEKDAYS } from "@/modules/health/schedule";
@@ -198,12 +198,18 @@ export default async function TodayPage() {
 
           {worth && (
             <Card size="tile" title={worth.label} area="worth" href="/finance/trends" hrefLabel="Trends">
-              <p className="mt-3 text-xl font-semibold tabular-nums tracking-tight sm:text-2xl">{eur(worth.total)}</p>
-              {worth.change !== null && (
-                <p className={`text-sm tabular-nums ${worth.change >= 0 ? "text-gain" : "text-loss"}`}>
-                  {worth.change >= 0 ? "+" : "−"}
-                  {eur(Math.abs(worth.change))} <span className="text-faint">{worth.since}</span>
-                </p>
+              {worth.pct === null ? (
+                <p className="mt-3 text-sm text-faint">No change to show yet</p>
+              ) : (
+                <>
+                  <p
+                    className={`mt-3 text-xl font-semibold tabular-nums tracking-tight sm:text-2xl ${worth.pct >= 0 ? "text-gain" : "text-loss"}`}
+                  >
+                    {worth.pct >= 0 ? "+" : "−"}
+                    {Math.abs(worth.pct * 100).toLocaleString("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
+                  </p>
+                  <p className="text-sm text-faint">{worth.since}</p>
+                </>
               )}
               <Sparkline values={worth.history} className="mt-3 h-8 w-full" />
             </Card>
@@ -285,16 +291,26 @@ function nextSession(now: Date) {
   return null;
 }
 
-/** Net worth for the Today tile, from the same numbers as Finance → Trends. */
+/**
+ * Net worth for the Today tile, from the same numbers as Finance → Trends.
+ * Only the change this month in % (Houssem, 2026-12-06): the amount itself
+ * stays on the Finance pages.
+ */
 function netWorthGlance(t: Awaited<ReturnType<typeof getTrends>> | null) {
   if (!t || !t.worth.length) return null;
-  const vals = t.worth.map((w) => w.investments + (t.bankKnown ? w.bank : 0));
-  const prev = t.worth.length >= 2 ? vals.at(-2)! : null;
+  const points = t.worth.map((w) => ({ date: w.date, value: w.investments + (t.bankKnown ? w.bank : 0) }));
+  const latest = points.at(-1)!;
+  const month = latest.date.slice(0, 7);
+  // The last value before this month started: last month's closing number.
+  const base = points.filter((p) => p.date < `${month}-01`).at(-1) ?? null;
+  const pct = base && base.value !== 0 ? (latest.value - base.value) / Math.abs(base.value) : null;
+  const thisMonth = month === amsterdamYmd(new Date()).slice(0, 7);
   return {
     label: t.bankKnown ? "Net worth" : "Investments",
-    total: vals.at(-1)!,
-    change: prev === null ? null : vals.at(-1)! - prev,
-    since: "vs last month",
-    history: vals,
+    pct,
+    since: thisMonth
+      ? "this month"
+      : `in ${new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`))}`,
+    history: points.map((p) => p.value),
   };
 }
