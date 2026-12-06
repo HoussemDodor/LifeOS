@@ -76,7 +76,7 @@ export function Sidebar({ ai }: { ai: AiUsageProps | null }) {
       </nav>
 
       {/* Phone header */}
-      <header className="flex items-center justify-between border-b border-line px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
+      <header className="flex shrink-0 items-center justify-between border-b border-line px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
         <Logo />
         <div className="flex items-center">
           {ai && <AiUsage {...ai} />}
@@ -87,7 +87,7 @@ export function Sidebar({ ai }: { ai: AiUsageProps | null }) {
       {/* Phone tab bar */}
       <nav
         aria-label="Modules"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="order-last shrink-0 border-t border-line bg-ink pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul className="grid" style={{ gridTemplateColumns: `repeat(${live.length}, minmax(0, 1fr))` }}>
           {live.map((m) => {

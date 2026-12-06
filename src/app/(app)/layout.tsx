@@ -12,9 +12,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     breakdown: usage.byFeature.map((b) => ({ label: featureLabel(b.feature), costUsd: b.costUsd, calls: b.calls })),
   };
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
+    // Phone: a fixed app frame (header, scrolling content, tab bar) so the tab bar never
+    // drifts with iOS Safari's bounce or toolbar. Desktop: the window scrolls, sidebar sticks.
+    <div className="flex h-dvh flex-col md:h-auto md:min-h-dvh md:flex-row">
       <Sidebar ai={ai} />
-      <main className="min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-8 md:px-12 md:py-12">
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24 pt-6 sm:px-8 md:overflow-visible md:px-12 md:py-12">
         <div className="mx-auto max-w-5xl">{children}</div>
       </main>
     </div>
