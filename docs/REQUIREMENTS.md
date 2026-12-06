@@ -5,7 +5,7 @@ production at houssem.dodor.nl, not just locally.
 Status key: ✅ done · 🟡 built, not live/verified · ⬜ not started.
 Items marked *(suggested)* were added by Claude as improvements on the original ask.
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 ## 1. Platform
 
@@ -32,8 +32,8 @@ Last updated: 2026-12-05
 | I2 | Link emails to agenda items | ✅ routine live |
 | I3 | Add action items to my Notion **Tasks** database (MyLife OS), automatically, without duplicates | ✅ routine live |
 | I4 | Runs every day at **16:30** Amsterdam time (moved from 07:00 on 2026-11-28): what's left for today + what's on tomorrow | ✅ routine rescheduled; first 16:30 brief on 29 Nov |
-| I5 | Show the briefing, agenda and open tasks on the dashboard | 🟡 live and Notion connected; confirm after the first 16:30 brief |
-| I6 | *(suggested)* Tick off a Notion task from the dashboard | 🟡 live (checkbox + undo on Today); confirm one tick on the live site |
+| I5 | Show the briefing, agenda and open tasks on the dashboard | ✅ confirmed by Houssem 2026-12-06 |
+| I6 | *(suggested)* Tick off a Notion task from the dashboard | ✅ checkbox + undo on Today; confirmed by Houssem 2026-12-06 |
 
 ## 3. Finance
 
@@ -42,7 +42,7 @@ Last updated: 2026-12-05
 | F1 | ING current and savings accounts and transactions | 🟡 current account live via CSV upload (used for the October check-in); the savings account export hasn't been uploaded yet. Live sync via Enable Banking possible later |
 | F2 | DEGIRO portfolio | ✅ live: Portfolio + Transactions CSV in the same upload as ING; real export loaded 2026-11-27 |
 | F3 | ~~Bitvavo crypto~~ | ❌ dropped 2026-12-05: Houssem no longer invests in crypto; Bitvavo sync and crypto rules removed |
-| F4 | Net worth over time, spending by category, savings | ✅ Finance → Trends: rule-based verdict (no AI), net worth per month (ING balance worked back from transactions + DEGIRO at money put in; real values from every DEGIRO upload, saved in `net_worth_daily`), saved per month vs the target, categories vs the usual. The ING savings account isn't in it until that export is uploaded (F1). His ING exports have no balance column, so the bank balance is typed in once on the Trends tab (amount + date); LifeOS works back and forward from the transactions |
+| F4 | Net worth over time, spending by category, savings | ✅ Finance → Trends: rule-based verdict (no AI), net worth per month (ING balance worked back from transactions + DEGIRO at money put in; real values from every DEGIRO upload, saved in `net_worth_daily`), saved per month vs the target, categories vs the usual. The ING savings account isn't in it until that export is uploaded (F1). His ING exports have no balance column, so the bank balance is typed in once on the Trends tab (amount + date; entered 2026-12-06); LifeOS works back and forward from the transactions |
 | F5 | Subscriptions and recurring costs detected from transactions | 🟡 partly: the coach finds recurring costs (`recurring_costs`), price changes and stopped paybacks; the Subscriptions module itself isn't built |
 | F6 | **Monthly portfolio review**, see below and [finance-agents.md](finance-agents.md) | ✅ the portfolio analyst (F9): Analyst tab, monthly with the check-in |
 | F7 | Monthly check-in: upload, see data freshness, press one button that runs both agents; reports saved per month | ✅ live at /finance/spending (the Spending tab, called Check-in until 2026-12-05): one button runs the spending coach and the portfolio analyst; reports saved per month |
@@ -86,8 +86,8 @@ change my positions and which trades or ETFs to consider.
 | # | Requirement | Status |
 |---|---|---|
 | H1 | Fixed gym schedule built into my routines (below) | ✅ Today ribbon + clash warning, Health & training screen, morning brief (schedule in `src/modules/health/schedule.json`) |
-| H2 | Hevy workouts synced (Hevy API, needs Hevy Pro) | 🟡 built 2026-12-05: sync to Supabase (on open, "Sync now", Hevy webhook), Health shows done/missed per day, sessions this week, weeks-on-plan streak, recent workouts; Today's Training tile shows "Done"; a logged workout ticks that day's Notion "Train …" task. Waiting on Houssem's API key + webhook setup |
-| H3 | Apple Health (steps, weight, calories) via the free iPhone **Shortcuts** app → `/api/health/ingest` (was: Health Auto Export; changed 2026-12-06 to avoid a paid app) | 🟡 built 2026-12-06: token made on Health (only a hash stored), Shortcut steps on the same card, Body & food card (7-day weight average, steps this week, weekly calorie budget = daily target × days logged); goals' steps and calorie measures fill in by themselves, the health goal shows the weekly weight average. Waiting on Houssem to build the Shortcut. Sleep not included |
+| H2 | Hevy workouts synced (Hevy API, needs Hevy Pro) | ✅ confirmed working 2026-12-06: sync to Supabase (on open, "Sync now", Hevy webhook), Health shows done/missed per day, sessions this week, weeks-on-plan streak, recent workouts; Today's Training tile shows "Done"; a logged workout ticks that day's Notion "Train …" task. |
+| H3 | Apple Health (steps, weight, calories) via the free iPhone **Shortcuts** app → `/api/health/ingest` (was: Health Auto Export; changed 2026-12-06 to avoid a paid app) | ✅ confirmed working 2026-12-06 (Shortcut built, calorie target entered): token made on Health (only a hash stored), Shortcut steps on the same card, Body & food card (7-day weight average, steps this week, weekly calorie budget = daily target × days logged); goals' steps and calorie measures fill in by themselves, the health goal shows the weekly weight average. Sleep not included |
 | H4 | Habit streaks | 🟡 live: Habits screen (tick last 7 days, current/best streak, 12-week history) + Today block, Supabase `habits`/`habit_checks`; confirm by adding your habits |
 
 ### H1: Gym schedule
@@ -118,5 +118,5 @@ change my positions and which trades or ETFs to consider.
 
 | # | Requirement | Status |
 |---|---|---|
-| G1 | Goals and journal: yearly/quarterly goals, daily notes, reflections | 🟡 step 1 live 2026-12-05: Goals tab (one goal per area, 12-week cycles from Mon 4 Jan 2027, lead measures ticked weekly or filled in from Hevy and DEGIRO, weekly execution score with an 85% on-track line, 12-week strip, approve/edit drafts, "When you slip" reset plan) and Journal tab (evening entry: mood, energy, win, what got in the way, a free line; 2 days catch-up; last-two-weeks view); Today shows the entry from 21:30. Step 2 (Apple Health) see H3. Step 3 live 2026-12-06: web push to the home-screen app (Notifications card on Goals: turn on, test, turn off), 21:30 journal reminder when tonight's entry is missing, 10:00 spiral alarm when steps were under 2.500 on both of the last two days (days without steps data never count; changed 2026-12-06 from the looser 2-of-5-signs rule), at most once a day and not two days running; Today shows the reset plan on alarm days. Scheduled by Supabase pg_cron (token in Vault, hash in `api_tokens`). Waiting on Houssem to turn notifications on. Step 4 live 2026-12-06: Sunday review by the goal coach (Review tab; runs Sundays 19:00 via pg_cron and sends a push, or by hand): blunt verdict per goal, patterns from journal + Apple Health + Hevy, three priorities for next week to keep, reword or drop, then tick off on Goals; restart-first and no shaming in weeks where the spiral alarm fired. Goal coach chat in the bubble on the Goals pages (read-only lookups over goals, journal, Apple Health, workouts, earlier reviews). Costs show in the AI meter as Sunday review / Goal coach chat |
+| G1 | Goals and journal: yearly/quarterly goals, daily notes, reflections | ✅ confirmed 2026-12-06 (goals approved, notifications on, first Sunday review ran on schedule at 19:00 and saved its report). Step 1 live 2026-12-05: Goals tab (one goal per area, 12-week cycles from Mon 4 Jan 2027, lead measures ticked weekly or filled in from Hevy and DEGIRO, weekly execution score with an 85% on-track line, 12-week strip, approve/edit drafts, "When you slip" reset plan) and Journal tab (evening entry: mood, energy, win, what got in the way, a free line; 2 days catch-up; last-two-weeks view); Today shows the entry from 21:30. Step 2 (Apple Health) see H3. Step 3 live 2026-12-06: web push to the home-screen app (Notifications card on Goals: turn on, test, turn off), 21:30 journal reminder when tonight's entry is missing, 10:00 spiral alarm when steps were under 2.500 on both of the last two days (days without steps data never count; changed 2026-12-06 from the looser 2-of-5-signs rule), at most once a day and not two days running; Today shows the reset plan on alarm days. Scheduled by Supabase pg_cron (token in Vault, hash in `api_tokens`).  Step 4 live 2026-12-06: Sunday review by the goal coach (Review tab; runs Sundays 19:00 via pg_cron and sends a push, or by hand): blunt verdict per goal, patterns from journal + Apple Health + Hevy, three priorities for next week to keep, reword or drop, then tick off on Goals; restart-first and no shaming in weeks where the spiral alarm fired. Goal coach chat in the bubble on the Goals pages (read-only lookups over goals, journal, Apple Health, workouts, earlier reviews). Costs show in the AI meter as Sunday review / Goal coach chat |
 | M1 | Claude can query LifeOS data (own MCP server, as in Edi Life OS) | ⬜ |
