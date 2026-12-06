@@ -9,16 +9,11 @@ import { addDays } from "@/modules/habits/streak";
  * counts, so a missed sync can't set it off.
  */
 
-/** Older alarms (before 2026-12-06) stored other signs too; they still render. */
-export type Signal = "food" | "training" | "journal" | "mood" | "steps";
+export type Signal = "steps";
 
 export const STEPS_FLOOR = 2500;
 
 export const SIGNAL_TEXT: Record<Signal, string> = {
-  food: "food not logged or over target two days running",
-  training: "a planned training missed",
-  journal: "no journal for two days",
-  mood: "a low mood day",
   steps: "under 2.500 steps two days running",
 };
 

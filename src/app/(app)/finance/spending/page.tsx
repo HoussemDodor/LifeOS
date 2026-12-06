@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bento, Card, row, rows } from "@/components/Card";
 import { Markdown } from "@/components/Markdown";
-import { OpenChat } from "@/modules/finance/FinanceChat";
+import { OpenChat } from "@/modules/finance/ChatBubble";
 import { eur } from "@/lib/format";
 import { hasDatabase } from "@/lib/supabase";
 import { NewPromises, RunCheckin, TargetProposal, UndoChange, WaitForReport } from "@/modules/finance/CheckinParts";

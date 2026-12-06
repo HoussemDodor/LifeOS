@@ -47,11 +47,12 @@ export function OpenChat({
 }
 
 /**
- * The chat bubble on every finance page (bottom right, above the phone tab
- * bar). One bubble, two agents: it opens on the agent for the page and you
- * can switch. On a phone the chat takes the whole screen.
+ * The chat bubble on the Finance and Goals pages (bottom right, above the
+ * phone tab bar). Finance has two agents (coach, analyst) you can switch
+ * between; Goals has the goal coach only. On a phone the chat takes the
+ * whole screen.
  */
-export function FinanceChat({
+export function ChatBubble({
   disabledReason,
   agents = FINANCE,
 }: {

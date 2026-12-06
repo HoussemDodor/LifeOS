@@ -1,7 +1,7 @@
 import { SectionTabs } from "@/components/SectionTabs";
 import { hasDatabase } from "@/lib/supabase";
 import { hasAnthropic } from "@/modules/finance/coach";
-import { FinanceChat } from "@/modules/finance/FinanceChat";
+import { ChatBubble } from "@/modules/finance/ChatBubble";
 
 export default function GoalsLayout({ children }: { children: React.ReactNode }) {
   const disabledReason = !hasDatabase()
@@ -13,7 +13,7 @@ export default function GoalsLayout({ children }: { children: React.ReactNode })
     <>
       <SectionTabs moduleId="goals" />
       {children}
-      <FinanceChat disabledReason={disabledReason} agents={["goals"]} />
+      <ChatBubble disabledReason={disabledReason} agents={["goals"]} />
     </>
   );
 }
