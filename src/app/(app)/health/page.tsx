@@ -251,55 +251,97 @@ function Dots({ done, target }: { done: number; target: number }) {
 
 const nl = (n: number, d = 0) => n.toLocaleString("nl-NL", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-/** This week's steps and calorie budget, and the weight trend. */
+/** Two rows: today first (what you open the app for), then this week (the measure that counts). */
 function BodyFacts({ days, today, target }: { days: import("@/modules/health/body").BodyDay[]; today: string; target: number | null }) {
   if (!days.length) return <p className="mt-3 text-sm text-faint">Weight, steps and calories show up here once the Apple Health shortcut has run.</p>;
   const monday = mondayOf(today);
   const w = weightTrend(days, today);
   const s = stepsWeek(days, monday, today);
   const c = caloriesWeek(days, monday, today, target);
-  const todayRow = days.find((d) => d.day === today);
+  const t = days.find((d) => d.day === today);
+  // Monday: no finished day yet this week.
+  const empty = c.counted === 0 ? "Fills in from tomorrow" : null;
+  const weekRange = c.counted === 0 ? "starts counting tomorrow" : c.counted === 1 ? "Monday" : `Monday to ${new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }).format(new Date(`${addDays(today, -1)}T00:00:00Z`))}`;
+
   return (
-    <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 xl:grid-cols-3">
-      <div>
-        <dt className="text-xs text-faint">Weight, 7-day average</dt>
-        <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{w.average === null ? "–" : `${nl(w.average, 1)} kg`}</dd>
-        {w.change !== null && (
-          <dd className={`text-sm tabular-nums ${w.change <= 0 ? "text-gain" : "text-muted"}`}>
-            {w.change <= 0 ? "−" : "+"}
-            {nl(Math.abs(w.change), 1)} kg vs last week
-          </dd>
-        )}
-      </div>
-      <div>
-        <dt className="text-xs text-faint">Steps this week</dt>
-        <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{s.average === null ? "–" : nl(Math.round(s.average))}</dd>
-        <dd className="text-sm text-muted">a day on average{todayRow?.steps ? `, ${nl(todayRow.steps)} today` : ""}</dd>
-      </div>
-      <div className="col-span-2 xl:col-span-1">
-        <dt className="text-xs text-faint">Calories this week</dt>
-        <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{c.logged ? nl(c.eaten) : "–"}</dd>
-        <dd className={`text-sm tabular-nums ${c.budget !== null && c.eaten <= c.budget ? "text-gain" : "text-muted"}`}>
-          {c.budget === null
-            ? c.logged
-              ? "Set your daily target below"
-              : "Nothing logged yet"
-            : c.eaten <= c.budget
-              ? `${nl(c.budget - c.eaten)} kcal left of the budget`
-              : `${nl(c.eaten - c.budget)} kcal over the budget so far`}
-        </dd>
-        {todayRow?.calories_kcal != null && (
-          // Today so far, kept neutral: the weekly budget is the measure, never a daily pass/fail.
-          <dd className="text-sm tabular-nums text-muted">
-            {nl(todayRow.calories_kcal)} kcal today
-            {target
-              ? todayRow.calories_kcal <= target
-                ? `, ${nl(target - todayRow.calories_kcal)} left of your ${nl(target)}`
-                : `, ${nl(todayRow.calories_kcal - target)} over your ${nl(target)}`
-              : ""}
-          </dd>
-        )}
-      </div>
-    </dl>
+    <div className="mt-4 space-y-5">
+      <section aria-labelledby="body-today">
+        <h3 id="body-today" className="text-sm font-medium text-text">Today</h3>
+        <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-4 xl:grid-cols-3">
+          <Fact label="Steps" value={t?.steps ? nl(t.steps) : null} note={t?.steps ? "so far" : "None yet today"} />
+          <Fact
+            label="Weight"
+            value={w.latest ? `${nl(w.latest.weight_kg!, 1)} kg` : null}
+            note={w.latest ? (w.latest.day === today ? "weighed today" : `last weigh-in, ${shortDay(w.latest.day)}`) : "No weigh-ins yet"}
+          />
+          <Fact
+            label="Calories"
+            value={t?.calories_kcal ? `${nl(t.calories_kcal)} kcal` : null}
+            note={
+              !t?.calories_kcal
+                ? "Nothing logged today"
+                : !target
+                  ? "Set your daily target below"
+                  : t.calories_kcal <= target
+                    ? `${nl(target - t.calories_kcal)} left of your ${nl(target)}`
+                    : `${nl(t.calories_kcal - target)} over your ${nl(target)}`
+            }
+            wide
+          />
+        </dl>
+      </section>
+
+      <section aria-labelledby="body-week" className="border-t border-line pt-4">
+        <h3 id="body-week" className="text-sm font-medium text-text">
+          This week <span className="font-normal text-faint">· {weekRange}</span>
+        </h3>
+        <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-4 xl:grid-cols-3">
+          <Fact
+            label="Steps a day"
+            value={s.average === null ? null : nl(Math.round(s.average))}
+            note={empty ?? (s.average === null ? "No steps from finished days yet" : `average of ${s.days} ${s.days === 1 ? "day" : "days"}`)}
+          />
+          <Fact
+            label="Weight, 7-day average"
+            value={w.average === null ? null : `${nl(w.average, 1)} kg`}
+            note={
+              w.average === null
+                ? "Needs a weigh-in this week"
+                : w.change === null
+                  ? "change shows after two weeks"
+                  : `${w.change <= 0 ? "−" : "+"}${nl(Math.abs(w.change), 1)} kg vs last week`
+            }
+            good={w.change !== null && w.change <= 0}
+          />
+          <Fact
+            label="Calorie budget"
+            value={c.logged ? `${nl(c.eaten)} kcal` : null}
+            note={
+              empty ??
+              (!c.logged
+                ? "No calories from finished days yet"
+                : c.budget === null
+                  ? "Set your daily target below"
+                  : c.eaten <= c.budget
+                    ? `${nl(c.budget - c.eaten)} left of ${nl(c.budget)} (${c.logged} ${c.logged === 1 ? "day" : "days"} logged)`
+                    : `${nl(c.eaten - c.budget)} over ${nl(c.budget)} (${c.logged} ${c.logged === 1 ? "day" : "days"} logged)`)
+            }
+            good={c.budget !== null && c.logged > 0 && c.eaten <= c.budget}
+            wide
+          />
+        </dl>
+      </section>
+    </div>
+  );
+}
+
+/** One number with its label and a short line; an empty value says why instead of showing a dash. */
+function Fact({ label, value, note, good = false, wide = false }: { label: string; value: string | null; note: string; good?: boolean; wide?: boolean }) {
+  return (
+    <div className={wide ? "col-span-2 xl:col-span-1" : undefined}>
+      <dt className="text-xs text-faint">{label}</dt>
+      {value !== null && <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{value}</dd>}
+      <dd className={`${value === null ? "mt-1 text-faint" : good ? "text-gain" : "text-muted"} text-sm tabular-nums`}>{note}</dd>
+    </div>
   );
 }
