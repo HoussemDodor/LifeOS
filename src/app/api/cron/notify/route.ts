@@ -75,15 +75,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, journal: r });
   }
 
-  // Morning: the spiral alarm. Two or more signs, and not already raised yesterday.
+  // Morning: the spiral alarm (under 2.500 steps two days running), not already raised yesterday.
   const signals = await spiralSignals(today);
-  if (signals.length < 2) return NextResponse.json({ ok: true, signals });
+  if (!signals.length) return NextResponse.json({ ok: true, signals });
   const { data: recent } = await db().from("notification_log").select("day").eq("kind", "alarm").gte("day", addDays(today, -1));
   if (recent?.length) return NextResponse.json({ ok: true, signals, skipped: "raised yesterday" });
   if (!(await claim("alarm", today, { signals }))) return NextResponse.json({ ok: true, skipped: "already sent" });
   const r = await pushToAll({
     title: "Small reset today",
-    body: `Noticed ${signals.map((s) => SIGNAL_TEXT[s]).slice(0, 2).join(" and ")}. Start with a shower and a ten-minute walk.`,
+    body: `Noticed ${signals.map((s) => SIGNAL_TEXT[s]).join(" and ")}. Start with a shower and a ten-minute walk.`,
     url: "/",
     tag: "alarm",
   });

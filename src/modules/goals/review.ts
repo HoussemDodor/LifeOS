@@ -17,8 +17,8 @@ import { getGoalWeekFacts, type GoalWeekFacts } from "./data";
  * Sunday at 19:00 the goal coach looks at the week (goals, measures, journal,
  * Apple Health, Hevy), gives a verdict per goal, names patterns and proposes
  * three priorities for next week. Houssem accepts or edits them.
- * Blunt like the spending coach, but in a week with a spiral alarm or low
- * moods it leads with the restart and never shames.
+ * Blunt like the spending coach, but in a week where the spiral alarm fired
+ * it leads with the restart and never shames.
  */
 
 export const REVIEW_HOUR = 19;
@@ -58,13 +58,12 @@ export async function buildReviewFacts(monday: string, now = new Date()): Promis
   ]);
   const entries = (journal.data ?? []).map((e) => ({ ...e, win: e.win ?? "", obstacle: e.obstacle ?? "", note: e.note ?? "" }));
   const spiral = (alarms.data ?? []).map((a) => ({ day: a.day, signals: (a.detail as { signals?: string[] })?.signals ?? [] }));
-  const moods = entries.filter((e) => e.day >= monday && e.mood !== null).map((e) => e.mood as number);
-  const lowMood = moods.some((m) => m <= 2) || (moods.length > 0 && moods.reduce((s, m) => s + m, 0) / moods.length <= 2.5);
 
   return {
     today,
     ...base,
-    restart_week: spiral.length > 0 || lowMood,
+    // Restart mode only when the spiral alarm fired that week (Houssem, 2026-12-06).
+    restart_week: spiral.length > 0,
     journal: entries,
     body: health.days.filter((d) => d.day >= prevMonday && d.day <= sunday).map(({ day, steps, calories_kcal, weight_kg }) => ({ day, steps, calories_kcal, weight_kg })),
     calorie_target_kcal: kcal.kcal,
@@ -116,7 +115,7 @@ Voice: like his spending coach. Gen Z, blunt, specific, a bit funny, never cring
 
 The week counts actions, not results (12 Week Year): a week is on track at 85% of weekly actions done. Results (weight, savings) move slowly; judge them over weeks, not days.
 
-Restart mode: when restart_week is true (a spiral alarm fired, or his moods were low), stay honest but change the order. "restart" comes first: one small, doable step for Monday morning (a shower and a ten-minute walk, log one meal, message one person). No shame, no "you failed", no listing everything he missed. Point at the smallest thing that worked this week, if anything did. The priorities are smaller than usual: things he can do on a bad day. When restart_week is false, "restart" is an empty string.
+Restart mode: when restart_week is true (the spiral alarm fired this week: under 2.500 steps two days running), stay honest but change the order. "restart" comes first: one small, doable step for Monday morning (a shower and a ten-minute walk, log one meal, message one person). No shame, no "you failed", no listing everything he missed. Point at the smallest thing that worked this week, if anything did. The priorities are smaller than usual: things he can do on a bad day. When restart_week is false, "restart" is an empty string.
 
 Rules:
 - Use only the data you get. LifeOS computed the measures; don't recompute them. If data is missing (no journal, no Apple Health days, Hevy not connected), say so once and don't guess.

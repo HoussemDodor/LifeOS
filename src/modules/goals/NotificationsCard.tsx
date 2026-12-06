@@ -82,9 +82,8 @@ export function NotificationsCard() {
   return (
     <div>
       <p className="mt-3 max-w-[62ch] text-muted">
-        A reminder at 21:30 when tonight’s journal isn’t written yet, and a nudge in the morning when the last two days
-        look like a slide: two or more of missed training, food over budget or not logged, no journal, low mood, very few
-        steps.
+        A reminder at 21:30 when tonight’s journal isn’t written yet, and a nudge at 10:00 when you walked under 2.500
+        steps on both of the last two days. Days without steps data from Apple Health don’t count.
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {state === "checking" && <p className="text-sm text-faint">Checking this device…</p>}
