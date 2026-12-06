@@ -61,7 +61,7 @@ export function HabitsBoard({
           return (
             <li key={h.id} className="py-5">
               {editing ? (
-                <EditRow habit={h} pending={pending} run={run} />
+                <div className="rise-in"><EditRow habit={h} pending={pending} run={run} /></div>
               ) : (
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <h3 className="text-[17px] font-medium">{h.name}</h3>
@@ -109,7 +109,7 @@ export function HabitsBoard({
                                 : `${isToday ? "border-dawn/60" : "border-line"} text-muted hover:border-faint`
                             }`}
                           >
-                            {isDone ? <Check className="size-4" strokeWidth={2.5} /> : dayNum(day)}
+                            {isDone ? <Check className="tick-in size-4" strokeWidth={2.5} /> : dayNum(day)}
                           </span>
                         </label>
                       );

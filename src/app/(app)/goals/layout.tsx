@@ -12,7 +12,7 @@ export default function GoalsLayout({ children }: { children: React.ReactNode })
   return (
     <>
       <SectionTabs moduleId="goals" />
-      {children}
+      <div className="fade-children">{children}</div>
       <ChatBubble disabledReason={disabledReason} agents={["goals"]} />
     </>
   );

@@ -53,7 +53,7 @@ export function CorePlanDecision({ id }: { id: string }) {
       <button type="button" disabled={pending} onClick={() => decide(false)} className={quiet}>
         Not now
       </button>
-      {error && <p className="w-full text-sm text-loss">{error}</p>}
+      {error && <p role="alert" className="w-full text-sm text-loss">{error}</p>}
     </div>
   );
 }

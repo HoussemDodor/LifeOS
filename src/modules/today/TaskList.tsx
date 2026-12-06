@@ -70,7 +70,7 @@ export function TaskList({ tasks }: { tasks: TaskRow[] }) {
                       isDone ? "border-dawn bg-dawn text-ink" : "border-faint"
                     }`}
                   >
-                    {isDone && <Check className="size-3" strokeWidth={3} />}
+                    {isDone && <Check className="tick-in size-3" strokeWidth={3} />}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span

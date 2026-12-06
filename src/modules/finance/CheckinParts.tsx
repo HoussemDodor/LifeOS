@@ -101,7 +101,7 @@ export function TargetProposal({ id, amount, reasoning }: { id: string; amount: 
           Not now
         </button>
       </form>
-      {error && <p className="mt-2 text-sm text-loss">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-loss">{error}</p>}
     </div>
   );
 }

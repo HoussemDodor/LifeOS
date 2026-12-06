@@ -61,6 +61,20 @@ export function ChatBubble({
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  // Closing slides the panel away first (see .chat-panel in globals.css), then unmounts it.
+  const [closing, setClosing] = useState(false);
+  const close = useCallback(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setClosing(true);
+    window.setTimeout(
+      () => {
+        setOpen(false);
+        setClosing(false);
+        requestAnimationFrame(() => buttonRef.current?.focus());
+      },
+      reduce ? 0 : 250,
+    );
+  }, []);
   const [agent, setAgent] = useState<ChatAgentId>(() => agentFor(path));
   const [view, setView] = useState<"chat" | "list">("chat");
   // The chat you're in, per agent, so switching back finds it again.
@@ -187,7 +201,8 @@ export function ChatBubble({
           ref={panelRef}
           role="dialog"
           aria-label={`Chat with the ${name.toLowerCase()}`}
-          className="fixed inset-0 z-50 flex flex-col bg-surface md:inset-auto md:bottom-8 md:right-8 md:h-[min(42rem,calc(100dvh-4rem))] md:w-[26rem] md:rounded-xl md:border md:border-line"
+          data-closing={closing || undefined}
+          className="chat-panel fixed inset-0 z-50 flex flex-col bg-surface md:inset-auto md:bottom-8 md:right-8 md:h-[min(42rem,calc(100dvh-4rem))] md:w-[26rem] md:rounded-xl md:border md:border-line"
         >
           <header className="flex items-center gap-2 border-b border-line px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] md:pt-2.5">
             {agents.length === 1 ? (
@@ -243,10 +258,7 @@ export function ChatBubble({
               <button
                 type="button"
                 aria-label="Close chat"
-                onClick={() => {
-                  setOpen(false);
-                  requestAnimationFrame(() => buttonRef.current?.focus());
-                }}
+                onClick={close}
                 className={iconButton}
               >
                 <X className="size-[18px]" aria-hidden="true" />

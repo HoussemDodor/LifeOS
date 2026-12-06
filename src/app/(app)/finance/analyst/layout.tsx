@@ -10,7 +10,7 @@ export default function AnalystLayout({ children }: { children: React.ReactNode 
           { name: "Ask the analyst", href: "/finance/analyst/chat" },
         ]}
       />
-      {children}
+      <div className="fade-children">{children}</div>
     </>
   );
 }

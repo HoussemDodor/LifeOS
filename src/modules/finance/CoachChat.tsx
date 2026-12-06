@@ -187,14 +187,14 @@ export function CoachChat({
         <ol className={embedded ? "space-y-6" : "space-y-8"} aria-live="polite" aria-busy={busy}>
           {messages.map((m) =>
             m.role === "user" ? (
-              <li key={m.id} className="flex justify-end">
+              <li key={m.id} className="rise-in flex justify-end">
                 <p className="max-w-[85%] whitespace-pre-wrap rounded-lg bg-surface-2 px-4 py-2.5 text-[15px] sm:max-w-[75%]">
                   <span className="sr-only">You: </span>
                   {m.text}
                 </p>
               </li>
             ) : (
-              <li key={m.id} className="max-w-[68ch]">
+              <li key={m.id} className="rise-in max-w-[68ch]">
                 <p className="mb-1.5 text-xs text-faint">{a.name}</p>
                 {m.text ? (
                   <Markdown text={m.text} className="text-[15px] leading-relaxed text-text/90" />

@@ -133,7 +133,7 @@ export function JournalForm({ open, today, startDay }: { open: JournalEntry[]; t
           {pending ? "Saving…" : "Save entry"}
         </button>
         <p role="status" className={`text-sm ${status === "error" ? "text-loss" : "text-muted"}`}>
-          {status === "saved" ? "Saved." : status === "error" ? error : ""}
+          <span key={status}>{status === "saved" ? "Saved." : status === "error" ? error : ""}</span>
         </p>
       </div>
     </form>

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { linkPayback, paybackCandidates, setCategory } from "./actions";
 import type { TxnView } from "./data";
 import { CATEGORIES } from "./ing-csv";
+import { Reveal } from "@/components/Reveal";
 
 const money = (n: number) =>
   new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", minimumFractionDigits: 2 }).format(n);
@@ -56,7 +57,7 @@ export function TransactionList({ transactions, showAccount }: { transactions: T
                       {signed(t.amount)}
                     </span>
                   </button>
-                  {isOpen && (isPayback ? <PaybackEditor txn={t} /> : <CategoryEditor txn={t} onDone={() => setOpen(null)} />)}
+                  <Reveal open={isOpen}>{isPayback ? <PaybackEditor txn={t} /> : <CategoryEditor txn={t} onDone={() => setOpen(null)} />}</Reveal>
                 </li>
               );
             })}
@@ -108,7 +109,7 @@ function CategoryEditor({ txn, onDone }: { txn: TxnView; onDone: () => void }) {
       >
         {pending ? "Saving…" : "Save"}
       </button>
-      {error && <p className="w-full text-loss">{error}</p>}
+      {error && <p role="alert" className="w-full text-loss">{error}</p>}
     </form>
   );
 }

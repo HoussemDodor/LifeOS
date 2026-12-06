@@ -12,7 +12,7 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
   return (
     <>
       <SectionTabs moduleId="finance" />
-      {children}
+      <div className="fade-children">{children}</div>
       <ChatBubble disabledReason={disabledReason} />
     </>
   );

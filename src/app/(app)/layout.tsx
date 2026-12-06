@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex h-dvh flex-col md:h-auto md:min-h-dvh md:flex-row">
       <Sidebar ai={ai} />
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24 pt-6 sm:px-8 md:overflow-visible md:px-12 md:py-12">
-        <div className="mx-auto max-w-5xl">{children}</div>
+        <div className="fade-children mx-auto max-w-5xl">{children}</div>
       </main>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Check, Copy } from "lucide-react";
 import { createAppleHealthTokenAction, setCalorieTarget } from "./actions";
+import { Reveal } from "@/components/Reveal";
 
 const INGEST_URL = "https://houssem.dodor.nl/api/health/ingest";
 
@@ -117,7 +118,7 @@ export function AppleHealthSetup({ connected, lastSync }: { connected: boolean; 
           {error}
         </p>
       )}
-      {open && <Steps token={token} />}
+      <Reveal open={open}><Steps token={token} /></Reveal>
     </div>
   );
 }
