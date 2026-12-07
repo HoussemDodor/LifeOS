@@ -30,7 +30,7 @@ Last updated: 2026-12-07
 | # | Requirement | Status |
 |---|---|---|
 | I1 | Summarise my Outlook email (last 24h, Inbox, newsletters skipped) | ✅ routine live |
-| I2 | Link emails to agenda items | ✅ routine live |
+| I2 | Link emails to agenda items | ✅ routine live. The Inbox & agenda page that showed these links was removed 2026-12-07 at Houssem's request: meetings are on Today's day ribbon, emails that need action in the brief; /inbox now opens Today |
 | I3 | Add action items to my Notion **Tasks** database (MyLife OS), automatically, without duplicates | ✅ routine live |
 | I4 | Runs every day at **16:30** Amsterdam time (moved from 07:00 on 2026-11-28): what's left for today + what's on tomorrow | ✅ routine rescheduled; first 16:30 brief on 29 Nov |
 | I5 | Show the briefing, agenda and open tasks on the dashboard | ✅ confirmed by Houssem 2026-12-06 |

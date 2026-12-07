@@ -1,5 +1,4 @@
 import {
-  CalendarDays,
   Flame,
   HeartPulse,
   Receipt,
@@ -33,7 +32,6 @@ export interface LifeModule {
 
 export const modules: LifeModule[] = [
   { id: "today", name: "Today", short: "Today", href: "/", icon: Sun, status: "live", description: "Your day at a glance" },
-  { id: "inbox", name: "Inbox & agenda", short: "Inbox", href: "/inbox", icon: CalendarDays, status: "live", description: "Outlook mail summaries and meetings" },
   { id: "finance", name: "Finance", short: "Finance", href: "/finance", icon: Wallet, status: "live",
     description: "ING and DEGIRO",
     sections: [

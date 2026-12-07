@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/finance/checkin", destination: "/finance/spending", permanent: false },
       { source: "/finance/coach", destination: "/finance/spending", permanent: false },
+      // Inbox & agenda removed 2026-12-07: meetings are on Today, emails that need action in the brief.
+      { source: "/inbox", destination: "/", permanent: false },
     ];
   },
   experimental: {
