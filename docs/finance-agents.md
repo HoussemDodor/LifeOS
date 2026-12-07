@@ -2,6 +2,10 @@
 
 > **2026-12-05:** Houssem stopped investing in crypto. Bitvavo and the crypto cap
 > were removed from LifeOS; mentions of them below are history.
+>
+> **Where it lives now (2026-12-07):** the check-in button and the coach's report
+> are on Finance → Spending, the analyst's report on Finance → Analyst, both
+> chats in the chat bubble on every Finance page. All steps below are live.
 
 Agreed with Houssem on 2026-11-27 (interview round "grill me"). This is the
 definition of done for requirements F2–F3 and F6–F9.
@@ -89,3 +93,18 @@ pots in scope.
 4. **Portfolio analyst:** policy screen (core proposal, 75/25, crypto 5%, trim
    above 50%), web-search analysis, report.
 5. **Analyst chat** with memory.
+
+## Added later
+
+- **Your actions (2026-12-07, F10).** After each report a small extra Claude
+  call (`report_actions` in the AI meter, effort low) picks 0–3 one-off actions
+  from it: things to do once, not monthly rules, not things to watch, not
+  "move money to savings" (that comes from the savings target). Each has an
+  "Add to my tasks" button; only that tap creates a Notion task (title + due
+  date). Money actions are due on the next payday (the 24th), others within a
+  week. The active savings target has its own "Move € X to savings" task,
+  once per payday. Saved in `finance_actions`; `finance_checkins.actions_status`
+  makes sure the extraction runs once per report (a report from the current
+  review month that never had it gets it on first open).
+- **Hidden amounts (2026-12-07, F11).** An eye switch next to the Finance tabs
+  hides every € amount until tapped; percentages stay visible.

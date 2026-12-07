@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "LifeOS",
     short_name: "LifeOS",
-    description: "Personal dashboard",
+    description: "Personal dashboard: your day, money, health, habits and goals",
     start_url: "/",
     scope: "/",
     display: "standalone",

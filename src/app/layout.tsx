@@ -15,7 +15,7 @@ const newsreader = Newsreader({
 
 export const metadata: Metadata = {
   title: "LifeOS",
-  description: "Personal dashboard",
+  description: "Personal dashboard: your day, money, health, habits and goals",
   robots: { index: false, follow: false },
   // Home-screen app on iPhone: full screen, dark status bar over the page.
   appleWebApp: { capable: true, title: "LifeOS", statusBarStyle: "black-translucent" },

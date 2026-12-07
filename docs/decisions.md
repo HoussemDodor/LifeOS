@@ -27,7 +27,7 @@
 | Topic | Decision |
 |---|---|
 | Subdomain | **houssem.dodor.nl** (CNAME at Hostnet → Vercel) |
-| Notion to-do DB | **Tasks** in *MyLife OS → Database & Pages → Databases* (`collection://1d85cbad-13bf-801d-a422-000b4a8d0294`). Fields: `Task` (title), `Due Date` (date), `Project` (relation), plus an unnamed checkbox (done). No source field, so deduplication runs through `tasks_cache.source_email_id` in Supabase. |
+| Notion to-do DB | **Tasks** in *MyLife OS → Database & Pages → Databases* (`collection://1d85cbad-13bf-801d-a422-000b4a8d0294`). Fields: `Task` (title), `Due Date` (date), `Project` (relation), plus an unnamed checkbox (done). Deduplication of email action items runs through an `Email ID` text property the routine fills (added after this decision; the old `tasks_cache` table from migration 0001 is no longer used). |
 | Recovery email | Sent through Resend to `OWNER_EMAIL` only |
 | Design | The frontend-design skill was applied: graphite-indigo base, a dawn-amber accent, Schibsted Grotesk + Newsreader, and a "day ribbon" as the one bold element |
 

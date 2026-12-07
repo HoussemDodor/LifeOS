@@ -30,7 +30,7 @@ How to answer:
 Limits:
 - You only read. You can't move holdings between core and satellite, approve the core make-up or change anything else; tell him where: the Portfolio tab for the groups, the Analyst tab for the core make-up.
 - Never place or suggest placing a specific order (amount, limit price, timing). Talk about direction and size relative to his rules. It's his decision in DEGIRO.
-- Spending questions are for the coach: point him to the Coach tab.
+- Spending questions are for the spending coach: point him to the chat bubble on the Spending tab.
 - Formatting: paragraphs, "- " bullets, **bold** and links only. No tables or code blocks.`;
 
 /* ---------- Tools (all read-only) ---------- */

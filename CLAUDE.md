@@ -20,6 +20,10 @@ plain-language report of what changed and where to see it.
 4. **Preview** UI changes: start the `lifeos-dev` launch config
    (http://localhost:3000, login skipped locally via `AUTH_DEV_BYPASS`). Check
    desktop **and** phone width (375px), take a screenshot, fix what looks off.
+   Locally there is no Supabase or Anthropic key, so Finance, Goals, Health
+   and Habits show labelled sample data; **Notion is real**, so never tick a
+   task or press "Add to my tasks" in the preview. Don't run `npm run build`
+   while the preview runs (they share `.next`; restart the preview after).
 5. **Commit and push** to `main` (git author `houssem@dodor.nl`; Vercel blocks
    other authors). Pushing to `main` **deploys production automatically**.
 6. **Verify live**: `npx vercel@65.15.0 ls lifeos` until the newest deployment
@@ -39,11 +43,17 @@ Bigger features: propose a short plan first, build in small deployable steps.
 | `src/app/(app)/<id>/page.tsx` | A module's screen (signed-in area) |
 | `src/app/login/`, `src/app/api/auth/` | Passkey login, magic-link recovery |
 | `src/middleware.ts` | Login gate for every route except `/login` and `/api/auth/*` |
-| `src/lib/notion.ts`, `src/modules/today/data.ts` | Reads briefing + tasks from Notion |
+| `src/lib/notion.ts`, `src/modules/today/data.ts` | Reads briefing + tasks from Notion; ticks tasks off, creates tasks |
 | `src/lib/supabase.ts` | Server-only Supabase client (secret key) |
 | `src/components/Card.tsx` | `Card`, `Bento`, `row()`: the card layout every screen uses |
 | `src/modules/finance/trends.ts` | Trends numbers: months, net worth walk-back from the ING balance, verdict rules |
 | `src/modules/finance/actions.ts` | ING/DEGIRO CSV import (also saves the daily portfolio value) |
+| `src/modules/finance/coach.ts`, `analyst.ts` | The spending coach and portfolio analyst runs (Claude) |
+| `src/modules/finance/report-actions.ts`, `task-actions.ts` | "Your actions": 0–3 one-off actions per report, added to Notion on tap |
+| `src/components/MoneyMask.tsx` | The eye switch that hides € amounts on Finance (CSS highlight, no DOM changes) |
+| `src/modules/goals/` | Goals, journal, Sunday review (goal coach), push notifications, spiral alarm |
+| `src/modules/health/` | Gym schedule, Hevy sync, Apple Health ingest (`/api/health/ingest`) |
+| `src/lib/ai-usage.ts` | Logs every Claude call (`recordUsage`); the sidebar AI meter. New AI feature = new name here + in the `ai_usage` check constraint |
 | `docs/finance-agents.md` | Spec for the spending coach and portfolio analyst |
 | `supabase/migrations/` | Database schema history |
 | `routines/morning-brief.md` | Instructions for the 16:30 cloud brief routine |
@@ -66,6 +76,9 @@ Bigger features: propose a short plan first, build in small deployable steps.
   Every screen in the app uses it. Inside a card, rows still
   use hairlines (`border-line`).
 - Every screen must work at 375px wide. Keyboard focus stays visible.
+- Money: format with `eur()` (`src/lib/format.ts`, Dutch notation). On Finance
+  pages every "€ …" in text is hidden by the eye switch automatically; amounts
+  drawn as SVG `<text>` need the `money-svg` class.
 - Navigation: modules come from `registry.ts` (desktop sidebar, phone bottom tab
   bar). Pages inside a module are listed in its `sections` and shown as tabs by
   a `layout.tsx` with `<SectionTabs>` (see `finance/layout.tsx`). No "back"
@@ -84,8 +97,9 @@ Bigger features: propose a short plan first, build in small deployable steps.
 
 ## Data and services
 
-- **Notion** (read by the app with `NOTION_TOKEN`; written by the routine via
-  the Notion connector):
+- **Notion** (the app uses `NOTION_TOKEN`: reads briefings and tasks, ticks
+  tasks off, creates tasks from finance reports, so the integration needs
+  Read, Update and Insert content; the routine writes via the Notion connector):
   - LifeOS Briefings data source `4245cbad-13bf-81ba-be97-000b9e090693`
   - Tasks (MyLife OS) data source `1d85cbad-13bf-801d-a422-000b4a8d0294`:
     `Task`, `Due Date`, `Project`, `Email ID`, unnamed checkbox = done
