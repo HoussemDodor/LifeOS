@@ -121,7 +121,7 @@ export function WorthChart({ points, showBank = true }: { points: WorthPointProp
           {ys.map((v) => (
             <g key={v}>
               <line x1={PAD.left} x2={width - PAD.right} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeWidth={v === 0 ? 1.5 : 1} />
-              <text x={PAD.left - 8} y={y(v)} dy="0.32em" textAnchor="end" className="fill-faint text-[11px] tabular-nums">
+              <text x={PAD.left - 8} y={y(v)} dy="0.32em" textAnchor="end" className="money-svg fill-faint text-[11px] tabular-nums">
                 {short(v)}
               </text>
             </g>
@@ -236,7 +236,7 @@ export function SavedChart({ months, target }: { months: SavedMonthProps[]; targ
           {ys.map((v) => (
             <g key={v}>
               <line x1={PAD.left} x2={width - PAD.right} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeWidth={v === 0 ? 1.5 : 1} />
-              <text x={PAD.left - 8} y={y(v)} dy="0.32em" textAnchor="end" className="fill-faint text-[11px] tabular-nums">
+              <text x={PAD.left - 8} y={y(v)} dy="0.32em" textAnchor="end" className="money-svg fill-faint text-[11px] tabular-nums">
                 {short(v)}
               </text>
             </g>
@@ -275,7 +275,7 @@ export function SavedChart({ months, target }: { months: SavedMonthProps[]; targ
                 strokeWidth={1.5}
                 strokeDasharray="5 4"
               />
-              <text x={width - PAD.right} y={y(target) - 6} textAnchor="end" className="fill-muted text-[11px]">
+              <text x={width - PAD.right} y={y(target) - 6} textAnchor="end" className="money-svg fill-muted text-[11px]">
                 Target {eur(target)}
               </text>
             </g>

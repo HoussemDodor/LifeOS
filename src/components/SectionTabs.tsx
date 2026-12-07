@@ -9,7 +9,7 @@ import { modules } from "@/modules/registry";
  * Tabs for the pages inside a module (e.g. Finance: Overview, Trends, Spending,
  * Portfolio). Lets you move between them directly instead of going back first.
  */
-export function SectionTabs({ moduleId }: { moduleId: string }) {
+export function SectionTabs({ moduleId, end }: { moduleId: string; end?: React.ReactNode }) {
   const path = usePathname();
   const sections = modules.find((m) => m.id === moduleId)?.sections ?? [];
   // The longest matching href wins, so /finance/trends doesn't also light up /finance.
@@ -23,7 +23,8 @@ export function SectionTabs({ moduleId }: { moduleId: string }) {
   }, [active]);
 
   return (
-    <nav aria-label="Sections" className="-mx-4 mb-8 overflow-x-auto overflow-y-hidden border-b border-line px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+    <div className="-mx-4 mb-8 flex items-center gap-2 border-b border-line pr-2 sm:mx-0 sm:pr-0">
+    <nav aria-label="Sections" className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden px-4 [scrollbar-width:none] sm:px-0">
       <ul className="flex gap-4 sm:gap-6">
         {sections.map((s) => {
           const on = s.href === active;
@@ -44,5 +45,7 @@ export function SectionTabs({ moduleId }: { moduleId: string }) {
         })}
       </ul>
     </nav>
+    {end}
+    </div>
   );
 }

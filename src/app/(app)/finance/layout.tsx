@@ -1,3 +1,4 @@
+import { MoneyEye, MoneyScope } from "@/components/MoneyMask";
 import { SectionTabs } from "@/components/SectionTabs";
 import { hasDatabase } from "@/lib/supabase";
 import { hasAnthropic } from "@/modules/finance/coach";
@@ -11,9 +12,11 @@ export default function FinanceLayout({ children }: { children: React.ReactNode 
       : null;
   return (
     <>
-      <SectionTabs moduleId="finance" />
-      <div className="fade-children">{children}</div>
-      <ChatBubble disabledReason={disabledReason} />
+      <SectionTabs moduleId="finance" end={<MoneyEye />} />
+      <MoneyScope>
+        <div className="fade-children">{children}</div>
+        <ChatBubble disabledReason={disabledReason} />
+      </MoneyScope>
     </>
   );
 }

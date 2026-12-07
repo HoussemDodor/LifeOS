@@ -295,3 +295,21 @@ details[open]::details-content {
     grid-template-areas: var(--areas-desktop);
   }
 }
+
+/*
+ * Hidden amounts on Finance (<MoneyScope>, <MoneyEye>): € amounts are painted over as
+ * bars until the eye is tapped. Content waits for the first cover-up, so nothing flashes.
+ */
+::highlight(money) {
+  color: transparent;
+  background-color: var(--line);
+}
+[data-money-scope]:not([data-money-ready]) {
+  visibility: hidden;
+}
+html:not([data-money="shown"]) .money-svg {
+  visibility: hidden; /* chart axis labels: SVG text can't take the highlight */
+}
+html:not([data-money="shown"]) [data-money-scope] input[inputmode="decimal"] {
+  -webkit-text-security: disc;
+}
