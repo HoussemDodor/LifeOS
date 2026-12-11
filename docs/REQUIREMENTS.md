@@ -5,7 +5,7 @@ production at houssem.dodor.nl, not just locally.
 Status key: ✅ done · 🟡 built, not live/verified · ⬜ not started.
 Items marked *(suggested)* were added by Claude as improvements on the original ask.
 
-Last updated: 2026-12-07 (Inbox & agenda page removed; report actions F10, hidden amounts F11; header blur P14 and multi-user idea P15 noted)
+Last updated: 2026-12-11 (tab bar after typing P16; Inbox & agenda page removed; report actions F10, hidden amounts F11; header blur P14 and multi-user idea P15 noted)
 
 ## 1. Platform
 
@@ -25,6 +25,7 @@ Last updated: 2026-12-07 (Inbox & agenda page removed; report actions F10, hidde
 | P12 | *(suggested)* Modern card layout: bento cards of different sizes on every screen, same dark palette and dawn accent | ✅ 2026-12-05: `Card`/`Bento` in `src/components/Card.tsx`; every screen (Today, Finance, Health, Habits, Goals) |
 | P13 | Feels fast and smooth on the phone, with purposeful animation (asked 2026-12-07) | 🟡 step 1 live 2026-12-07: functions moved to Dublin next to the database (a database round trip 0,24 → 0,16 s), loading skeleton on every screen so a tap answers at once. Step 2 live 2026-12-07 (mobile-native skill): no tap flash, press feedback on touch-down, instant taps, 16 px fields on touch screens (no zoom), no selectable control labels, no page bounce. Step 3 live 2026-12-07: the six approved animations (chat panel as sheet / from the bubble, tick pop, messages rise in, chat messages rise in, sections open with height + fade, screen content fades in 150 ms); rejected on purpose: tab slides, number count-ups, chart grow-ins. To confirm on his iPhone. Skills vendored in `.claude/skills` |
 | P14 | The header on the phone looks blurry at the top (reported 2026-12-07) | ⬜ open: still there on his iPhone after the tab-bar and motion changes; not investigated yet (parked by Houssem 2026-12-07). Needs: home-screen app or Safari, and a screenshot |
+| P16 | Phone tab bar stays at the bottom after typing in a field (reported 2026-12-11: after the journal, the bottom menu stayed pushed up) | 🟡 fix live 2026-12-11: iOS scrolls the whole page up to keep a field above the keyboard and sometimes leaves it there; `KeyboardFix` puts the page back when the keyboard closes (phone layout only). Tested in the preview with a simulated shift; to confirm on his iPhone |
 | P15 | *(far future, a reminder)* Deploy LifeOS so other people can use it too | ⬜ idea only, a very big task. It would need, at least: an account per person (passkeys per user instead of one `OWNER_EMAIL`), every table scoped per user (`user_id` + real RLS policies instead of the single service-role key), per-user connections (their own Notion workspace via OAuth, Outlook, Hevy, Apple Health token, bank and broker exports), the personal parts moved out of code (gym schedule JSON, payday 24th, Houssem's investing rules and coach voice in the prompts, the Amsterdam time zone), a brief routine per user instead of one cloud routine, AI costs and caps per user (or bring your own Anthropic key), onboarding, a privacy policy and data export/delete, and a decision on hosting (one shared site vs a self-host template people deploy to their own Vercel + Supabase; the template is the smaller step) |
 
 ## 2. Inbox, agenda and to-dos
