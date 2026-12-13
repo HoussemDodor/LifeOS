@@ -53,6 +53,7 @@ Bigger features: propose a short plan first, build in small deployable steps.
 | `src/components/MoneyMask.tsx` | The eye switch that hides € amounts on Finance (CSS highlight, no DOM changes) |
 | `src/modules/goals/` | Goals, journal, Sunday review (goal coach), push notifications, spiral alarm |
 | `src/modules/health/` | Gym schedule, Hevy sync, Apple Health ingest (`/api/health/ingest`) |
+| `src/modules/watch/watch.ts` | Failure alerts: hourly check (brief, scheduled calls, Apple Health, AI budget), push + card on Today |
 | `src/lib/ai-usage.ts` | Logs every Claude call (`recordUsage`); the sidebar AI meter. New AI feature = new name here + in the `ai_usage` check constraint |
 | `docs/finance-agents.md` | Spec for the spending coach and portfolio analyst |
 | `supabase/migrations/` | Database schema history |

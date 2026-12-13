@@ -26,6 +26,15 @@ async function briefingFromNotion(date: string): Promise<Briefing | null> {
   return results[0] ? pageJsonBlock<Briefing>(results[0].id) : null;
 }
 
+/** For the watchdog: did the routine write a brief for this Amsterdam date? */
+export async function hasBriefing(date: string): Promise<boolean> {
+  const { results } = await queryDataSource(process.env.NOTION_BRIEFINGS_DS!, {
+    filter: { property: "Date", date: { equals: date } },
+    page_size: 1,
+  });
+  return results.length > 0;
+}
+
 async function tasksFromNotion(): Promise<TaskItem[]> {
   const ds = process.env.NOTION_TASKS_DS!;
   // The "done" checkbox in this database has an empty name, so find it by type.

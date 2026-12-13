@@ -1,4 +1,5 @@
-import { Check, Dumbbell, Mail } from "lucide-react";
+import Link from "next/link";
+import { Check, Dumbbell, Mail, TriangleAlert } from "lucide-react";
 import { Bento, Card } from "@/components/Card";
 import { Sparkline } from "@/components/Sparkline";
 import { duration, kg, localHours, longDate, relativeDue, time } from "@/lib/format";
@@ -15,6 +16,7 @@ import { getJournal, isWritten } from "@/modules/goals/data";
 import { JournalForm } from "@/modules/goals/JournalForm";
 import { alarmToday, SIGNAL_TEXT } from "@/modules/goals/spiral";
 import { amsterdamYmd } from "@/modules/habits/streak";
+import { openAlerts } from "@/modules/watch/watch";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +29,7 @@ function greeting(now: Date) {
 
 export default async function TodayPage() {
   const now = new Date();
-  const [{ briefing, fromYesterday, tasks, isSample }, habitsData, trends, training, journal, alarm] = await Promise.all([
+  const [{ briefing, fromYesterday, tasks, isSample }, habitsData, trends, training, journal, alarm, watched] = await Promise.all([
     getTodayData(now),
     // Habits and money are side cards: if the database is unreachable, Today still loads.
     getHabits(now).catch((err) => (console.error(err), null)),
@@ -35,7 +37,10 @@ export default async function TodayPage() {
     getTraining(now).catch((err) => (console.error(err), null)),
     getJournal(now).catch((err) => (console.error(err), null)),
     alarmToday(amsterdamYmd(now)).catch(() => null),
+    openAlerts().catch((err) => (console.error(err), [])),
   ]);
+  // Failure alerts from the hourly check; a missing brief clears as soon as it's here.
+  const alerts = watched.filter((a) => !(a.key.startsWith("brief:") && briefing && !fromYesterday && !isSample));
   const trained = training?.workouts.find((w) => w.day === training.today);
   const actionEmails = briefing?.emails.filter((e) => e.needsAction) ?? [];
   // Before 16:30 the brief on screen is yesterday's, so today's events are its "tomorrow" list.
@@ -60,6 +65,7 @@ export default async function TodayPage() {
     : null;
   // Card placement. Phone: 2 columns; desktop: 12.
   const phone = [
+    ...(alerts.length ? [["watch", "watch"]] : []),
     ...(alarm ? [["reset", "reset"]] : []),
     ...(journalDay ? [["journal", "journal"]] : []),
     ["agenda", "agenda"],
@@ -72,6 +78,7 @@ export default async function TodayPage() {
   const side = habitsData ? "habits" : "tasks";
   const glance = worth ? [...Array(3).fill("worth"), ...Array(3).fill("train")] : Array(6).fill("train");
   const desktop = [
+    ...(alerts.length ? [Array(12).fill("watch")] : []),
     ...(alarm ? [Array(12).fill("reset")] : []),
     ...(journalDay ? [Array(12).fill("journal")] : []),
     Array(12).fill("agenda"),
@@ -99,6 +106,32 @@ export default async function TodayPage() {
 
       <div className="mt-8">
         <Bento phone={phone} desktop={desktop}>
+          {alerts.length > 0 && (
+            <Card title={alerts.length === 1 ? "Something needs a look" : `${alerts.length} things need a look`} area="watch">
+              <ul className="mt-3 divide-y divide-line">
+                {alerts.map((a) => (
+                  <li key={a.key} className="flex gap-3 py-3 first:pt-1 last:pb-0">
+                    <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-loss" />
+                    <div className="min-w-0">
+                      <p className="font-medium">{a.title}</p>
+                      <p className="mt-0.5 max-w-[62ch] text-sm text-muted">{a.body}</p>
+                      {a.href &&
+                        (a.href.startsWith("http") ? (
+                          <a href={a.href} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm text-dawn underline-offset-4 hover:underline">
+                            Open Claude routines
+                          </a>
+                        ) : (
+                          <Link href={a.href} className="mt-1 inline-block text-sm text-dawn underline-offset-4 hover:underline">
+                            Go to {a.href.charAt(1).toUpperCase() + a.href.slice(2)}
+                          </Link>
+                        ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
           {alarm && (
             <Card title="Small reset today" area="reset" href="/goals" hrefLabel="Goals">
               <p className="mt-3 max-w-[62ch] text-muted">

@@ -8,6 +8,7 @@ import { addDays, amsterdamYmd } from "@/modules/habits/streak";
 import { createReview, reviewWeekFor, runReview } from "@/modules/goals/review";
 import { SIGNAL_TEXT, spiralSignals } from "@/modules/goals/spiral";
 import { getAiUsageMonth } from "@/lib/ai-usage";
+import { runWatch } from "@/modules/watch/watch";
 
 /**
  * Called by Supabase pg_cron (see migration 0016) twice per slot, an hour
@@ -16,6 +17,7 @@ import { getAiUsageMonth } from "@/lib/ai-usage";
  *   ?slot=morning  10:00  spiral alarm
  *   ?slot=evening  21:30  journal reminder
  *   ?slot=review   Sunday 19:00  the goal coach's weekly review (notifies when ready)
+ *   ?slot=watch    every hour    failure alerts (src/modules/watch/watch.ts, migration 0020)
  * Each kind goes out at most once a day (notification_log).
  */
 // The review runs after the response (after()), and takes one to three minutes.
@@ -43,6 +45,11 @@ async function claim(kind: "journal" | "alarm" | "review", day: string, detail: 
 export async function POST(req: NextRequest) {
   if (!(await authorized(req))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const slot = req.nextUrl.searchParams.get("slot");
+  if (slot === "watch") {
+    const r = await runWatch();
+    if (r.problems.length || r.fixed.length) revalidatePath("/");
+    return NextResponse.json({ ok: true, ...r });
+  }
   if (slot !== "morning" && slot !== "evening" && slot !== "review") return NextResponse.json({ error: "Unknown slot" }, { status: 400 });
 
   const now = new Date();
