@@ -63,6 +63,9 @@ export function JournalForm({ open, today, startDay }: { open: JournalEntry[]; t
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
+    // Close the phone keyboard before saving: on Today the card disappears once the entry is
+    // saved, and if a field still has focus then, iOS can leave the page (and tab bar) shifted.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     start(async () => {
       const r = await saveJournal(entry);
       if (r.ok) {
